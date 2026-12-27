@@ -65,10 +65,47 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const turnstileContainerRef = React.useRef<HTMLDivElement>(null);
   const turnstileWidgetId = React.useRef<string | null>(null);
   const missionPanelRef = React.useRef<HTMLDivElement>(null);
+  const [visibleScrollBtn, setVisibleScrollBtn] = useState<'down' | 'up' | null>('down');
 
   const handleScrollToMission = () => {
     missionPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  const handleScrollToLogin = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  React.useEffect(() => {
+    const updateScrollButtons = () => {
+      const missionEl = missionPanelRef.current;
+      if (!missionEl) return;
+
+      const vh = window.innerHeight;
+      const missionRect = missionEl.getBoundingClientRect();
+      const TOLERANCE = 2;
+
+      const isLoginFull = Math.abs(missionRect.top - vh) <= TOLERANCE;
+      const isMissionFull =
+        Math.abs(missionRect.top) <= TOLERANCE &&
+        missionRect.bottom >= vh - TOLERANCE;
+
+      if (isLoginFull) {
+        setVisibleScrollBtn('down');
+      } else if (isMissionFull) {
+        setVisibleScrollBtn('up');
+      } else {
+        setVisibleScrollBtn(null);
+      }
+    };
+
+    updateScrollButtons();
+    window.addEventListener('scroll', updateScrollButtons, { passive: true });
+    window.addEventListener('resize', updateScrollButtons, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScrollButtons);
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [isLogin, isForgotPassword, forgotStep]);
 
   const resetTurnstile = () => {
     setTurnstileToken(null);
@@ -262,7 +299,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[var(--theme-canvas)] text-[var(--theme-contrast)] flex flex-col lg:flex-row font-sans relative overflow-x-hidden">
-      <AuthMissionPanel panelRef={missionPanelRef} />
+      <AuthMissionPanel
+        panelRef={missionPanelRef}
+        showScrollUpButton={visibleScrollBtn === 'up'}
+        onScrollToLogin={handleScrollToLogin}
+      />
 
       <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-20 sm:p-10 lg:p-16 order-1 lg:order-2">
         <div className="relative z-10 w-full max-w-md bg-[var(--theme-surface)] rounded-2xl border border-[var(--theme-border)] shadow-sm overflow-hidden">
@@ -589,7 +630,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           type="button"
           onClick={handleScrollToMission}
           aria-label="Platform açıklamasına kaydır"
-          className="lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-surface)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+          aria-hidden={visibleScrollBtn !== 'down'}
+          tabIndex={visibleScrollBtn === 'down' ? 0 : -1}
+          className={`lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-surface)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${
+            visibleScrollBtn === 'down'
+              ? 'opacity-100 scale-100 pointer-events-auto'
+              : 'opacity-0 scale-90 pointer-events-none'
+          }`}
         >
           <ArrowDown size={20} />
         </button>

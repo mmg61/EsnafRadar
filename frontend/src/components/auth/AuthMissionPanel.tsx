@@ -1,15 +1,21 @@
 import React from 'react';
-import { Users, MapPin, Globe } from 'lucide-react';
+import { Users, MapPin, Globe, ArrowUp } from 'lucide-react';
 
 interface AuthMissionPanelProps {
   panelRef?: React.RefObject<HTMLDivElement | null>;
+  showScrollUpButton?: boolean;
+  onScrollToLogin?: () => void;
 }
 
-export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({ panelRef }) => {
+export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
+  panelRef,
+  showScrollUpButton = false,
+  onScrollToLogin,
+}) => {
   return (
     <div
       ref={panelRef}
-      className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-t lg:border-t-0 lg:border-r border-[var(--theme-border)] px-6 py-12 sm:p-10 lg:p-14 flex flex-col justify-center order-2 lg:order-1"
+      className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-t lg:border-t-0 lg:border-r border-[var(--theme-border)] px-6 pt-10 pb-20 sm:p-10 lg:p-14 flex flex-col justify-center order-2 lg:order-1"
     >
       <div className="flex flex-col justify-center max-w-lg mx-auto w-full py-6">
         <div className="text-center flex flex-col items-center">
@@ -56,6 +62,21 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({ panelRef }) 
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={onScrollToLogin}
+        aria-label="Giriş formuna çık"
+        aria-hidden={!showScrollUpButton}
+        tabIndex={showScrollUpButton ? 0 : -1}
+        className={`lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-canvas)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${
+          showScrollUpButton
+            ? 'opacity-100 scale-100 pointer-events-auto'
+            : 'opacity-0 scale-90 pointer-events-none'
+        }`}
+      >
+        <ArrowUp size={20} />
+      </button>
     </div>
   );
 };
