@@ -91,7 +91,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[var(--theme-border)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pt-3.5 border-t border-[var(--theme-border)]">
             <div className="text-xs text-[var(--theme-contrast)]/75">
               Önerilen Hizmet:{' '}
               <strong className="text-[var(--theme-contrast)]">
@@ -102,7 +102,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             <button
               type="button"
               onClick={onSwitchToProposal}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
+              className="w-full sm:w-auto h-11 sm:h-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
             >
               <span>Hazır Teklif Mesajına Geç</span>
               <ArrowRight size={14} className="shrink-0" />
@@ -132,7 +132,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
           </div>
 
           {effectivePhone ? (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <a
                 href={`tel:${effectivePhone}`}
                 className="block text-base font-bold text-[var(--theme-contrast)] hover:text-[var(--theme-primary)]"
@@ -143,7 +143,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 href={`https://wa.me/${formatWhatsAppNumber(effectivePhone)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-semibold"
+                className="w-full sm:w-auto h-10 sm:h-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-semibold"
               >
                 <MessageSquare size={13} />
                 <span>WhatsApp Aç</span>
@@ -226,14 +226,14 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             )}
 
             {Object.keys(socialLinks).length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="flex flex-wrap gap-2.5 pt-1.5">
                 {Object.entries(socialLinks).map(([platform, link]) => (
                   <a
                     key={platform}
                     href={link}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)] text-xs font-medium text-[var(--theme-contrast)] capitalize"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)] text-xs font-medium text-[var(--theme-contrast)] capitalize"
                   >
                     <span>{platform}</span>
                     <ExternalLink size={11} />
@@ -248,12 +248,12 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       </div>
 
       {/* 3. Ayrı Butonlarla Açılan Detay Bölümleri */}
-      <div className="space-y-3 pt-1">
+      <div className="space-y-3.5 pt-1">
         <div className="bg-[var(--theme-canvas)] rounded-2xl border border-[var(--theme-border)] overflow-hidden">
           <button
             type="button"
             onClick={() => setShowOpportunities(!showOpportunities)}
-            className="w-full px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
+            className="w-full px-4 py-4 sm:px-6 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
           >
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span className="text-sm font-bold text-[var(--theme-contrast)]">
@@ -292,7 +292,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             <button
               type="button"
               onClick={() => setShowTechnicalChecklist(!showTechnicalChecklist)}
-              className="w-full px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
+              className="w-full px-4 py-4 sm:px-6 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
             >
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="text-sm font-bold text-[var(--theme-contrast)]">

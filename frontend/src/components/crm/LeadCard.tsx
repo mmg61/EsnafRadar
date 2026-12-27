@@ -149,7 +149,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
         )}
       </div>
 
-      <div className="pt-3 border-t border-[var(--theme-border)] space-y-2.5">
+      <div className="pt-3 border-t border-[var(--theme-border)] space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[var(--theme-contrast)]/80">Aşama:</span>
           <select
@@ -165,11 +165,11 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           </select>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => onOpenModal(lead, 'notes')}
-            className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <StickyNote size={12} className="text-[var(--theme-primary)] shrink-0" />
             <span>Notlar ({notesCount})</span>
@@ -178,7 +178,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal(lead, 'reminder')}
-            className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <Bell size={12} className="text-[var(--theme-primary)] shrink-0" />
             <span>Hatırlatıcı</span>
@@ -187,19 +187,19 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal(lead, 'outreach')}
-            className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <History size={12} className="text-blue-400 shrink-0" />
             <span>İletişim ({outreachCount})</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {lead.merchant.phone ? (
             <button
               type="button"
               onClick={() => onWhatsAppOutreach(lead)}
-              className="flex-1 flex items-center justify-center gap-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold py-2 px-3 rounded-lg whitespace-nowrap transition-colors cursor-pointer"
+              className="flex-1 flex items-center justify-center gap-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold py-2.5 px-3 rounded-lg whitespace-nowrap transition-colors cursor-pointer"
             >
               <MessageSquare size={14} className="shrink-0" />
               <span>WhatsApp</span>
@@ -207,7 +207,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           ) : (
             <button
               disabled
-              className="flex-1 flex items-center justify-center gap-1 bg-[var(--theme-muted)] text-[var(--theme-contrast)]/60 text-xs py-2 px-3 rounded-lg whitespace-nowrap cursor-not-allowed"
+              className="flex-1 flex items-center justify-center gap-1 bg-[var(--theme-muted)] text-[var(--theme-contrast)]/60 text-xs py-2.5 px-3 rounded-lg whitespace-nowrap cursor-not-allowed"
             >
               <Phone size={13} className="shrink-0" />
               <span>Tel Yok</span>

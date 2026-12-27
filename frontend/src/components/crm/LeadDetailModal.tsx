@@ -280,14 +280,14 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 pt-2">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                   {lead.reminder_at && (
                     <>
                       <button
                         type="button"
                         onClick={() => onToggleReminderComplete(lead, !lead.reminder_completed)}
-                        className="px-3.5 py-2 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold cursor-pointer"
+                        className="px-3.5 py-2.5 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold cursor-pointer"
                       >
                         {lead.reminder_completed ? 'Tekrar Aktif Et' : 'Arandı / Tamamlandı İşaretle'}
                       </button>
@@ -295,7 +295,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                         type="button"
                         onClick={() => onClearReminder(lead.id)}
                         disabled={isSavingReminder}
-                        className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold cursor-pointer"
+                        className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold cursor-pointer"
                       >
                         Hatırlatıcıyı Kaldır
                       </button>
