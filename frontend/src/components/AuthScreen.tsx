@@ -188,8 +188,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         return;
       }
     } else {
-      if (!emailNormalized || !firstName.trim() || !lastName.trim() || !companyName.trim() || !password.trim() || !confirmPassword.trim()) {
-        setAuthError('Lütfen bütün bilgileri eksiksiz giriniz.');
+      if (!emailNormalized || !firstName.trim() || !lastName.trim() || !password.trim() || !confirmPassword.trim()) {
+        setAuthError('Lütfen zorunlu (*) alanları eksiksiz doldurunuz.');
         return;
       }
       if (!EMAIL_REGEX.test(emailNormalized)) {
@@ -456,7 +456,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                            Ad
+                            Ad <span className="text-rose-500" aria-hidden="true">*</span>
                           </label>
                           <input
                             type="text"
@@ -470,7 +470,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                            Soyad
+                            Soyad <span className="text-rose-500" aria-hidden="true">*</span>
                           </label>
                           <input
                             type="text"
@@ -503,7 +503,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                      E-posta Adresi
+                      E-posta Adresi <span className="text-rose-500" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="email"
@@ -519,7 +519,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="block text-xs font-semibold text-[var(--theme-contrast)]">
-                        Şifre
+                        Şifre <span className="text-rose-500" aria-hidden="true">*</span>
                       </label>
                       {isLogin && (
                         <button
@@ -571,7 +571,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   {!isLogin && (
                     <div>
                       <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                        Şifre (Tekrar)
+                        Şifre (Tekrar) <span className="text-rose-500" aria-hidden="true">*</span>
                       </label>
                       <div className="relative">
                         <input

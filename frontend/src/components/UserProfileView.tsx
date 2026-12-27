@@ -227,7 +227,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Adınız</label>
+                  <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Adınız <span className="text-rose-500" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     value={firstName}
@@ -237,7 +237,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Soyadınız</label>
+                  <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Soyadınız <span className="text-rose-500" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     value={lastName}
@@ -305,7 +305,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
 
             <form onSubmit={handleUpdatePassword} noValidate className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Mevcut Şifreniz</label>
+                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Mevcut Şifreniz <span className="text-rose-500" aria-hidden="true">*</span></label>
                 <div className="relative">
                   <input
                     type={showCurrentPass ? 'text' : 'password'}
@@ -326,7 +326,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Yeni Şifreniz</label>
+                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Yeni Şifreniz <span className="text-rose-500" aria-hidden="true">*</span></label>
                 <div className="relative">
                   <input
                     type={showNewPass ? 'text' : 'password'}
@@ -369,7 +369,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Yeni Şifre (Tekrar)</label>
+                <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Yeni Şifre (Tekrar) <span className="text-rose-500" aria-hidden="true">*</span></label>
                 <input
                   type="password"
                   value={confirmPassword}
@@ -432,7 +432,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
 
             <div className="max-w-md">
               <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                İşlemi onaylamak için mevcut şifrenizi girin
+                İşlemi onaylamak için mevcut şifrenizi girin <span className="text-rose-500" aria-hidden="true">*</span>
               </label>
               <input
                 type="password"
