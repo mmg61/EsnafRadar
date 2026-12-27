@@ -214,7 +214,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
               </div>
             )}
 
-            <form onSubmit={handleUpdateInfo} className="space-y-4">
+            <form onSubmit={handleUpdateInfo} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">E-posta (Değiştirilemez)</label>
                 <input
@@ -303,7 +303,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
               </div>
             )}
 
-            <form onSubmit={handleUpdatePassword} className="space-y-3.5">
+            <form onSubmit={handleUpdatePassword} noValidate className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1">Mevcut Şifreniz</label>
                 <div className="relative">
@@ -422,7 +422,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ token, onProfi
         </div>
 
         {showDeleteSection && (
-          <form onSubmit={handleDeleteAccount} className="mt-5 pt-5 border-t border-[var(--theme-border)] space-y-4">
+          <form onSubmit={handleDeleteAccount} noValidate className="mt-5 pt-5 border-t border-[var(--theme-border)] space-y-4">
             {deleteError && (
               <div className="p-3 rounded-lg bg-rose-100 border border-rose-700 text-rose-900 text-xs font-medium flex items-center gap-2">
                 <AlertCircle size={15} className="shrink-0" />

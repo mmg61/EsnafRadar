@@ -5,9 +5,11 @@ import time
 from pathlib import Path
 from typing import Set
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 import database, models, migrations
 from routers import auth, discovery, leads
 
@@ -15,6 +17,44 @@ models.Base.metadata.create_all(bind=database.engine)
 migrations.run_migrations(database.engine)
 
 app = FastAPI(title="EsnafRadar API", version="2.3.0")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    errors = exc.errors()
+    detail_msg = "Girilen bilgiler geçersiz. Lütfen kontrol edip tekrar deneyiniz."
+    if errors:
+        first = errors[0]
+        loc = [str(part) for part in first.get("loc", ())]
+        err_type = str(first.get("type", ""))
+        field = loc[-1] if loc else ""
+        if field == "email" or "email" in str(first.get("msg", "")).lower():
+            detail_msg = "Lütfen geçerli bir e-posta adresi giriniz."
+        elif field in ("password", "new_password") and "too_short" in err_type:
+            detail_msg = "Şifre en az 8 karakter uzunluğunda olmalıdır."
+        elif field == "code":
+            detail_msg = "Lütfen 6 haneli doğrulama kodunu eksiksiz giriniz."
+        elif field in ("username", "password") and err_type == "missing":
+            detail_msg = "Lütfen e-posta ve şifre alanlarını eksiksiz doldurunuz."
+        elif err_type == "missing":
+            detail_msg = "Lütfen zorunlu alanları eksiksiz doldurunuz."
+        elif "too_long" in err_type:
+            detail_msg = "Girilen değer izin verilen karakter sınırını aşıyor."
+    return JSONResponse(status_code=422, content={"detail": detail_msg})
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    detail = exc.detail
+    if detail == "Not authenticated":
+        detail = "Bu işlem için oturum açmanız gerekmektedir."
+    elif detail == "Method Not Allowed":
+        detail = "Geçersiz istek yöntemi."
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": detail},
+        headers=getattr(exc, "headers", None),
+    )
 
 ALLOWED_ORIGINS = [
     origin.strip()

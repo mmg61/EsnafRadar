@@ -3,6 +3,56 @@ import type { AuditResult, DemoSiteResponse, LeadNote, Merchant, OutreachLog, Sa
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 export const API_BASE_URL: string = API_URL.replace(/\/api\/?$/, '');
 
+export const localizeAuthAndApiError = (raw: unknown, fallback: string): string => {
+  if (typeof raw === 'string' && raw.trim()) {
+    const msg = raw.trim();
+    const lower = msg.toLowerCase();
+    if (
+      lower.includes('failed to fetch') ||
+      lower.includes('networkerror') ||
+      lower.includes('load failed') ||
+      lower.includes('fetch failed')
+    ) {
+      return 'Sunucuya bağlanılamadı. Lütfen bağlantınızı veya sunucu durumunu kontrol edin.';
+    }
+    if (lower === 'incorrect email or password' || lower === 'invalid credentials') {
+      return 'E-posta veya şifre hatalı.';
+    }
+    if (lower === 'not authenticated' || lower === 'could not validate credentials') {
+      return 'Oturum süreniz sona erdi. Lütfen tekrar giriş yapınız.';
+    }
+    if (lower === 'too many requests') {
+      return 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyiniz.';
+    }
+    if (lower === 'internal server error') {
+      return 'Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.';
+    }
+    return msg;
+  }
+
+  if (Array.isArray(raw) && raw.length > 0) {
+    const first = raw[0] as { loc?: unknown[]; type?: string; msg?: string };
+    const loc = Array.isArray(first?.loc) ? first.loc.map(String) : [];
+    const field = loc[loc.length - 1] || '';
+    const errType = String(first?.type || '');
+    if (field === 'email' || String(first?.msg || '').toLowerCase().includes('email')) {
+      return 'Lütfen geçerli bir e-posta adresi giriniz.';
+    }
+    if ((field === 'password' || field === 'new_password') && errType.includes('too_short')) {
+      return 'Şifre en az 8 karakter uzunluğunda olmalıdır.';
+    }
+    if (field === 'code') {
+      return 'Lütfen 6 haneli doğrulama kodunu eksiksiz giriniz.';
+    }
+    if (errType === 'missing') {
+      return 'Lütfen zorunlu alanları eksiksiz doldurunuz.';
+    }
+    return fallback;
+  }
+
+  return fallback;
+};
+
 export const scanMerchants = async (
   lat: number,
   lon: number,
@@ -116,22 +166,27 @@ export const registerUser = async (
   companyName: string,
   turnstileToken?: string
 ) => {
-  const response = await fetch(`${API_URL}/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email,
-      password,
-      first_name: firstName,
-      last_name: lastName,
-      full_name: `${firstName} ${lastName}`.trim(),
-      company_name: companyName || undefined,
-      turnstile_token: turnstileToken
-    })
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`.trim(),
+        company_name: companyName || undefined,
+        turnstile_token: turnstileToken
+      })
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Kayıt başarısız oldu.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Kayıt başarısız oldu');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Kayıt başarısız oldu.'));
   }
   return response.json();
 };
@@ -144,54 +199,74 @@ export const loginUser = async (email: string, password: string, turnstileToken?
     formData.append('client_secret', turnstileToken);
   }
 
-  const response = await fetch(`${API_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: formData
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'E-posta veya şifre hatalı.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Giriş başarısız');
+    throw new Error(localizeAuthAndApiError(err.detail, 'E-posta veya şifre hatalı.'));
   }
   return response.json();
 };
 
 export const forgotPassword = async (email: string, turnstileToken?: string): Promise<{ message: string; cooldown_seconds: number }> => {
-  const response = await fetch(`${API_URL}/auth/forgot-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, turnstile_token: turnstileToken })
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, turnstile_token: turnstileToken })
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Şifre sıfırlama talebi başarısız oldu.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Şifre sıfırlama talebi başarısız oldu.');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Şifre sıfırlama talebi başarısız oldu.'));
   }
   return response.json();
 };
 
 export const resetPassword = async (email: string, code: string, newPassword: string): Promise<{ message: string }> => {
-  const response = await fetch(`${API_URL}/auth/reset-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, code, new_password: newPassword })
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code, new_password: newPassword })
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Şifre güncellenemedi.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Şifre güncellenemedi.');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Şifre güncellenemedi.'));
   }
   return response.json();
 };
 
 export const getUserProfile = async (token: string): Promise<UserProfile> => {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    method: 'GET',
-    headers: {
-      'Authorization': `Bearer ${token}`
-    }
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/me`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Profil bilgisi alınamadı.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Profil bilgisi alınamadı');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Profil bilgisi alınamadı.'));
   }
   return response.json();
 };
@@ -206,33 +281,43 @@ export const updateUserProfile = async (
   },
   token: string
 ): Promise<UserProfile> => {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(data)
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/me`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Profil güncellenemedi.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Profil güncellenemedi');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Profil güncellenemedi.'));
   }
   return response.json();
 };
 
 export const deleteUserAccount = async (password: string, token: string): Promise<{ message: string }> => {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ password })
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/me`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ password })
+    });
+  } catch (err: unknown) {
+    throw new Error(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Hesap silinemedi.'));
+  }
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Hesap silinemedi');
+    throw new Error(localizeAuthAndApiError(err.detail, 'Hesap silinemedi.'));
   }
   return response.json();
 };

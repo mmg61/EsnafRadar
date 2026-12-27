@@ -343,3 +343,34 @@ def test_category_matcher_compares_merchant_and_website_categories():
     )
     assert ok_hijacked_osm is False
     assert dom_law == "legal"
+
+
+def test_turkish_error_messages_on_invalid_login_and_validation():
+    # 1. Hatalı giriş (bilinmeyen e-posta / yanlış şifre) Türkçe dönmelidir
+    bad_login = client.post(
+        "/api/auth/login",
+        data={"username": "olmayan_kullanici@example.com", "password": "WrongPassword123"},
+    )
+    assert bad_login.status_code == 401
+    assert "E-posta veya şifre hatalı" in bad_login.json()["detail"]
+
+    # 2. Geçersiz e-posta biçimi 422 doğrulama hatası Türkçe dönmelidir
+    bad_email_reg = client.post(
+        "/api/auth/register",
+        json={
+            "email": "hatali-eposta",
+            "password": "Password123",
+            "first_name": "Test",
+            "last_name": "User",
+            "turnstile_token": "dev",
+        },
+    )
+    assert bad_email_reg.status_code == 422
+    assert bad_email_reg.json()["detail"] == "Lütfen geçerli bir e-posta adresi giriniz."
+
+    # 3. Token olmadan korunan uç nokta "Not authenticated" değil Türkçe mesaj dönmelidir
+    no_auth = client.get("/api/auth/me")
+    assert no_auth.status_code == 401
+    detail = no_auth.json()["detail"]
+    assert "Not authenticated" not in detail
+    assert "oturum" in detail.lower()

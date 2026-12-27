@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { loginUser, registerUser, forgotPassword, resetPassword } from '../api';
+import { loginUser, registerUser, forgotPassword, resetPassword, localizeAuthAndApiError } from '../api';
 import { type ThemeId } from '../theme';
 import {
   Radar,
@@ -13,6 +13,8 @@ import { AuthMissionPanel } from './auth/AuthMissionPanel';
 import { PasswordStrengthBox } from './auth/PasswordStrengthBox';
 import { getPasswordScore } from './auth/passwordUtils';
 import { ForgotPasswordView } from './auth/ForgotPasswordView';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface AuthScreenProps {
   onAuthSuccess: (accessToken: string) => void;
@@ -178,12 +180,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
     if (isLogin) {
       if (!emailNormalized || !password.trim()) {
-        setAuthError('Lütfen bütün bilgileri eksiksiz giriniz.');
+        setAuthError('Lütfen e-posta ve şifre alanlarını eksiksiz doldurunuz.');
+        return;
+      }
+      if (!EMAIL_REGEX.test(emailNormalized)) {
+        setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
         return;
       }
     } else {
       if (!emailNormalized || !firstName.trim() || !lastName.trim() || !companyName.trim() || !password.trim() || !confirmPassword.trim()) {
         setAuthError('Lütfen bütün bilgileri eksiksiz giriniz.');
+        return;
+      }
+      if (!EMAIL_REGEX.test(emailNormalized)) {
+        setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
         return;
       }
       if (passwordScore < 4) {
@@ -219,12 +229,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       }
     } catch (err: unknown) {
       resetTurnstile();
-      const message = err instanceof Error ? err.message : 'İşlem sırasında bir hata oluştu.';
-      if (message === 'Incorrect email or password' || message === 'Giriş başarısız') {
-        setAuthError('E-posta veya şifre hatalı.');
-      } else {
-        setAuthError(message);
-      }
+      const rawMessage = err instanceof Error ? err.message : null;
+      setAuthError(
+        localizeAuthAndApiError(
+          rawMessage,
+          isLogin ? 'E-posta veya şifre hatalı.' : 'Kayıt işlemi sırasında bir hata oluştu.'
+        )
+      );
     } finally {
       setIsAuthLoading(false);
     }
@@ -237,7 +248,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setAuthSuccess(null);
     const emailNormalized = email.trim().toLowerCase();
     if (!emailNormalized) {
-      setAuthError('Lütfen e-posta adresinizi giriniz.');
+      setAuthError('Lütfen kayıtlı e-posta adresinizi giriniz.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(emailNormalized)) {
+      setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
       return;
     }
     setIsForgotLoading(true);
@@ -248,7 +263,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setCooldown(data.cooldown_seconds || 60);
     } catch (err: unknown) {
       resetTurnstile();
-      setAuthError(err instanceof Error ? err.message : 'İşlem sırasında bir hata oluştu.');
+      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'İşlem sırasında bir hata oluştu.'));
     } finally {
       setIsForgotLoading(false);
     }
@@ -291,7 +306,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         setAuthSuccess('Şifreniz başarıyla güncellendi! Yeni şifrenizle giriş yapabilirsiniz.');
       }, 1500);
     } catch (err: unknown) {
-      setAuthError(err instanceof Error ? err.message : 'Şifre güncellenemedi.');
+      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Şifre güncellenemedi.'));
     } finally {
       setIsForgotLoading(false);
     }
@@ -435,7 +450,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </div>
                 )}
 
-                <form onSubmit={handleAuth} className="space-y-4">
+                <form onSubmit={handleAuth} noValidate className="space-y-4">
                   {!isLogin && (
                     <>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

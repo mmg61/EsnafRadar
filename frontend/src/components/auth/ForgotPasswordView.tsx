@@ -142,7 +142,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
       )}
 
       {forgotStep === 'request' ? (
-        <form onSubmit={onRequestCode} className="space-y-4">
+        <form onSubmit={onRequestCode} noValidate className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
               Kayıtlı E-posta Adresi
@@ -182,7 +182,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           </button>
         </form>
       ) : (
-        <form onSubmit={onSubmitNewPassword} className="space-y-4">
+        <form onSubmit={onSubmitNewPassword} noValidate className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-semibold text-[var(--theme-contrast)]">
