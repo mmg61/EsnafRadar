@@ -120,6 +120,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   const merchant = auditResult.merchant;
   const effectiveWebsite = auditResult.discovered_website || merchant?.website || null;
   const hasWebsite = Boolean(effectiveWebsite || auditResult.has_website);
+  const isDemoSiteTab = mainTab === 'demo_site' && !hasWebsite;
 
   const allPhones: string[] = normalizeAndDeduplicatePhones([
     merchant?.phone,
@@ -331,9 +332,15 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-2.5 sm:p-6 overflow-hidden overscroll-contain">
-      <div className="bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto max-h-[94dvh] sm:max-h-[92vh] flex flex-col">
-        <div className="bg-[var(--theme-canvas)] px-5 py-4 sm:px-7 sm:py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-3 shrink-0">
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-1.5 sm:p-6 overflow-hidden overscroll-contain">
+      <div
+        className={`bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto flex flex-col ${
+          isDemoSiteTab
+            ? 'h-[95dvh] md:h-auto max-h-[95dvh] md:max-h-[92vh]'
+            : 'max-h-[94dvh] sm:max-h-[92vh]'
+        }`}
+      >
+        <div className="bg-[var(--theme-canvas)] px-4 py-3 sm:px-7 sm:py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-3 shrink-0">
           <div className="min-w-0">
             <span className="text-xs font-semibold text-[var(--theme-primary)]">
               {merchant?.category_label || merchant?.category || 'İşletme İnceleme Raporu'}
@@ -363,7 +370,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
         </div>
 
         <div
-          className={`bg-[var(--theme-canvas)] px-5 py-3 sm:px-7 sm:py-3 border-b border-[var(--theme-border)] grid ${
+          className={`bg-[var(--theme-canvas)] px-4 py-2.5 sm:px-7 sm:py-3 border-b border-[var(--theme-border)] grid ${
             !hasWebsite ? 'grid-cols-3' : 'grid-cols-2'
           } sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 shrink-0`}
         >
@@ -412,7 +419,13 @@ export const AuditModal: React.FC<AuditModalProps> = ({
           )}
         </div>
 
-        <div className="p-5 sm:p-8 space-y-5 sm:space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1">
+        <div
+          className={
+            isDemoSiteTab
+              ? 'p-3 md:p-8 flex-1 min-h-0 flex flex-col gap-3 md:block md:space-y-7 overflow-y-auto no-scrollbar overscroll-contain'
+              : 'p-5 sm:p-8 space-y-5 sm:space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1'
+          }
+        >
           {pitchStatusMessage && (
             <div className="px-4 py-3 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-primary)] text-[var(--theme-contrast)] text-sm flex items-center gap-2">
               <CheckCircle2 size={16} className="text-[var(--theme-primary)] shrink-0" />
@@ -467,7 +480,13 @@ export const AuditModal: React.FC<AuditModalProps> = ({
           )}
         </div>
 
-        <div className="px-5 py-4 sm:px-7 sm:py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-3.5 shrink-0">
+        <div
+          className={`px-5 py-4 sm:px-7 sm:py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] ${
+            isDemoSiteTab
+              ? 'hidden md:flex md:items-center gap-3.5'
+              : 'grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-3.5'
+          } shrink-0`}
+        >
           <button
             type="button"
             onClick={onSaveLead}

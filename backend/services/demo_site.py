@@ -457,17 +457,30 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
     }}
 
     @media (max-width: 760px) {{
+      .wrap {{ padding: 0 16px; }}
+      .topbar {{ height: 58px; gap: 10px; }}
       .nav-link {{ display: none; }}
+      .nav-cta {{ padding: 7px 11px; font-size: 12px; white-space: nowrap; }}
+      .hero-section {{ padding: 18px 0 20px; }}
       .hero-card {{
         grid-template-columns: 1fr;
-        padding: 28px 22px;
-        gap: 24px;
+        padding: 22px 18px;
+        gap: 18px;
+        border-radius: 20px;
       }}
+      .eyebrow {{ margin-bottom: 12px; }}
+      .hero-card h1 {{ font-size: 22px; margin-bottom: 10px; }}
+      .hero-lead {{ font-size: 14px; margin-bottom: 18px; }}
+      .btn {{ padding: 10px 16px; font-size: 13px; }}
+      .summary-panel {{ padding: 18px; gap: 12px; }}
+      .summary-item {{ padding-bottom: 10px; }}
       .services-grid {{
         grid-template-columns: 1fr;
+        gap: 12px;
       }}
+      .service-card {{ padding: 18px; }}
       .contact-card {{
-        padding: 22px;
+        padding: 20px 18px;
       }}
     }}
   </style>
