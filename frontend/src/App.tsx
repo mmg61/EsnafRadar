@@ -15,6 +15,7 @@ import { UserProfileView } from './components/UserProfileView';
 import { AuditModal } from './components/AuditModal';
 import { AuthScreen } from './components/AuthScreen';
 import { SettingsView } from './components/SettingsView';
+import { LanguageSelector, type UiLanguage } from './components/LanguageSelector';
 import {
   Radar,
   Search,
@@ -36,6 +37,7 @@ function App() {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => getSavedTheme());
+  const [uiLanguage, setUiLanguage] = useState<UiLanguage>('tr');
 
   React.useEffect(() => {
     applyAndSaveTheme(currentTheme);
@@ -430,6 +432,8 @@ function App() {
       <AuthScreen
         initialError={sessionError}
         currentTheme={currentTheme}
+        language={uiLanguage}
+        onLanguageChange={setUiLanguage}
         onAuthSuccess={accessToken => {
           setToken(accessToken);
           localStorage.setItem('token', accessToken);
@@ -557,6 +561,12 @@ function App() {
                 <Settings size={16} />
                 <span>Ayarlar</span>
               </button>
+              <span className="w-px h-5 bg-[var(--theme-border)] mx-0.5 shrink-0" aria-hidden="true" />
+              <LanguageSelector
+                language={uiLanguage}
+                onChange={setUiLanguage}
+                variant="nav"
+              />
             </nav>
           </div>
 

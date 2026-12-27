@@ -13,6 +13,7 @@ import { AuthMissionPanel } from './auth/AuthMissionPanel';
 import { PasswordStrengthBox } from './auth/PasswordStrengthBox';
 import { getPasswordScore } from './auth/passwordUtils';
 import { ForgotPasswordView } from './auth/ForgotPasswordView';
+import { LanguageSelector, type UiLanguage } from './LanguageSelector';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,6 +21,8 @@ interface AuthScreenProps {
   onAuthSuccess: (accessToken: string) => void;
   initialError?: string | null;
   currentTheme: ThemeId;
+  language: UiLanguage;
+  onLanguageChange: (lang: UiLanguage) => void;
 }
 
 const TURNSTILE_SITE_KEY: string =
@@ -30,6 +33,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onAuthSuccess,
   initialError,
   currentTheme,
+  language,
+  onLanguageChange,
 }) => {
   const [email, setEmail] = useState<string>(() => localStorage.getItem('remember_email') || '');
   const [firstName, setFirstName] = useState('');
@@ -320,7 +325,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         onScrollToLogin={handleScrollToLogin}
       />
 
-      <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-20 sm:p-10 lg:p-16 order-1 lg:order-2">
+      <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 pt-4 pb-20 sm:p-10 lg:p-16 order-1 lg:order-2">
+        <div className="relative z-30 w-full max-w-md flex justify-end mb-2.5 lg:mb-0 lg:w-auto lg:max-w-none lg:absolute lg:top-6 lg:right-6">
+          <LanguageSelector
+            language={language}
+            onChange={onLanguageChange}
+            variant="standalone"
+          />
+        </div>
+
         <div className="relative z-10 w-full max-w-md bg-[var(--theme-surface)] rounded-2xl border border-[var(--theme-border)] shadow-sm overflow-hidden">
           <div className="p-5 sm:p-8">
             <div className="flex items-center justify-center gap-3 mb-6">
