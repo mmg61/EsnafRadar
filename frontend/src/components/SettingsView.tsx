@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { THEME_OPTIONS, type ThemeId, type ThemeOption } from '../theme';
 import {
   Palette,
@@ -30,6 +31,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
   const [isCompiling, setIsCompiling] = useState(false);
   const [compileStepIndex, setCompileStepIndex] = useState(0);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isCompiling) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isCompiling]);
 
   const selectedThemeObj: ThemeOption =
     THEME_OPTIONS.find(t => t.id === previewThemeId) || THEME_OPTIONS[0];
@@ -64,43 +74,46 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 relative">
+    <>
       {/* TEMA GEÇİŞ EKRANI (Sade ve Ciddi İlerleme Penceresi) */}
-      {isCompiling && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-2xl p-7 shadow-2xl space-y-6 text-center">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] flex items-center justify-center">
-              <Cpu size={28} className="animate-spin" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-[var(--theme-contrast)]">
-                "{selectedThemeObj.label}" Teması Uygulanıyor
-              </h3>
-              <p className="text-xs text-[var(--theme-contrast)]/75">
-                {COMPILE_STEPS[compileStepIndex]?.title}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="h-2.5 w-full bg-[var(--theme-canvas)] rounded-full overflow-hidden border border-[var(--theme-border)]">
-                <div
-                  className="h-full bg-[var(--theme-primary)] transition-all duration-500"
-                  style={{ width: `${COMPILE_STEPS[compileStepIndex]?.progress || 10}%` }}
-                />
+      {isCompiling &&
+        createPortal(
+          <div className="fixed inset-0 m-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-2xl p-7 shadow-2xl space-y-6 text-center">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] flex items-center justify-center">
+                <Cpu size={28} className="animate-spin" />
               </div>
-              <div className="flex justify-between text-xs font-semibold text-[var(--theme-contrast)]/70">
-                <span>Adım {compileStepIndex + 1} / {COMPILE_STEPS.length}</span>
-                <span className="text-[var(--theme-primary)] font-bold">
-                  %{COMPILE_STEPS[compileStepIndex]?.progress || 10}
-                </span>
+
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-[var(--theme-contrast)]">
+                  "{selectedThemeObj.label}" Teması Uygulanıyor
+                </h3>
+                <p className="text-xs text-[var(--theme-contrast)]/75">
+                  {COMPILE_STEPS[compileStepIndex]?.title}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="h-2.5 w-full bg-[var(--theme-canvas)] rounded-full overflow-hidden border border-[var(--theme-border)]">
+                  <div
+                    className="h-full bg-[var(--theme-primary)] transition-all duration-500"
+                    style={{ width: `${COMPILE_STEPS[compileStepIndex]?.progress || 10}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs font-semibold text-[var(--theme-contrast)]/70">
+                  <span>Adım {compileStepIndex + 1} / {COMPILE_STEPS.length}</span>
+                  <span className="text-[var(--theme-primary)] font-bold">
+                    %{COMPILE_STEPS[compileStepIndex]?.progress || 10}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {/* Sade Üst Başlık */}
+      <div className="max-w-4xl mx-auto space-y-6 relative">
+        {/* Sade Üst Başlık */}
       <div className="bg-[var(--theme-surface)] px-6 py-5 rounded-xl border border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] flex items-center justify-center shrink-0">
@@ -302,5 +315,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
         )}
       </div>
     </div>
+    </>
   );
 };
