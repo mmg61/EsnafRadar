@@ -598,12 +598,7 @@ function App() {
           </div>
 
           {/* Mobil Üst Kontroller */}
-          <div className="flex lg:hidden items-center gap-2 shrink-0">
-            <LanguageSelector
-              language={uiLanguage}
-              onChange={setUiLanguage}
-              variant="compact"
-            />
+          <div className="flex lg:hidden items-center shrink-0">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(prev => !prev)}
@@ -729,24 +724,24 @@ function App() {
                   <button
                     type="button"
                     onClick={() => setUiLanguage('tr')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       uiLanguage === 'tr'
                         ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                         : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
                     }`}
                   >
-                    TR
+                    Türkçe (TR)
                   </button>
                   <button
                     type="button"
                     onClick={() => setUiLanguage('en')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       uiLanguage === 'en'
                         ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                         : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
                     }`}
                   >
-                    EN
+                    English (EN)
                   </button>
                 </div>
               </div>

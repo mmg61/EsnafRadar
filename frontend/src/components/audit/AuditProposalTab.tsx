@@ -61,7 +61,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Tekil Teklif Mesajı Kutusu */}
-      <div className="bg-[var(--theme-canvas)] p-6 rounded-2xl border border-[var(--theme-border)] space-y-4">
+      <div className="bg-[var(--theme-canvas)] p-4 sm:p-6 rounded-2xl border border-[var(--theme-border)] space-y-4">
         <div>
           <label className="block text-xs font-semibold text-[var(--theme-contrast)]/80 mb-2">
             Hazır Teklif Mesajı (Üzerinde değişiklik yapabilirsiniz)
@@ -76,23 +76,23 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
         </div>
 
         {/* Metnin Altında: Mesaj Ayarları ve Kopyala Butonu */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 sm:gap-3 pt-1">
           <button
             type="button"
             onClick={() => setShowMessageSettings(v => !v)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-xs font-semibold text-[var(--theme-contrast)] border border-[var(--theme-border)] transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-xs font-semibold text-[var(--theme-contrast)] border border-[var(--theme-border)] whitespace-nowrap transition-colors cursor-pointer"
           >
-            <SlidersHorizontal size={14} className="text-[var(--theme-primary)]" />
+            <SlidersHorizontal size={14} className="text-[var(--theme-primary)] shrink-0" />
             <span>Mesaj Ayarları</span>
-            {showMessageSettings ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {showMessageSettings ? <ChevronUp size={14} className="shrink-0" /> : <ChevronDown size={14} className="shrink-0" />}
           </button>
 
           <button
             type="button"
             onClick={onCopyPitch}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
           >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
+            {copied ? <Check size={15} className="shrink-0" /> : <Copy size={15} className="shrink-0" />}
             <span>{copied ? 'Kopyalandı' : 'Metni Kopyala'}</span>
           </button>
         </div>
@@ -100,7 +100,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
 
       {/* Açılır Mesaj Ayarları ve Gönderen Bilgileri */}
       {showMessageSettings && (
-        <div className="bg-[var(--theme-canvas)] p-6 rounded-2xl border border-[var(--theme-border)] space-y-5">
+        <div className="bg-[var(--theme-canvas)] p-4 sm:p-6 rounded-2xl border border-[var(--theme-border)] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--theme-border)]">
             <span className="text-sm font-bold text-[var(--theme-contrast)]">
               Mesaj Ayarları
@@ -229,7 +229,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
               type="button"
               onClick={onGenerateAiPitch}
               disabled={isGeneratingPitch}
-              className="inline-flex items-center justify-center gap-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 px-6 rounded-xl text-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 px-6 rounded-xl text-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               <Sparkles size={16} className={isGeneratingPitch ? 'animate-spin' : ''} />
               <span>{isGeneratingPitch ? 'Mesaj Yenileniyor...' : 'Mesajı Yenile'}</span>

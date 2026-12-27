@@ -63,8 +63,8 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Ana Özet Kartı */}
-      <div className="bg-[var(--theme-canvas)] p-7 rounded-2xl border border-[var(--theme-border)] flex flex-col md:flex-row items-center gap-8">
-        <div className="flex flex-col items-center justify-center text-center md:border-r border-[var(--theme-border)] md:pr-8 shrink-0 min-w-[180px]">
+      <div className="bg-[var(--theme-canvas)] p-4 sm:p-7 rounded-2xl border border-[var(--theme-border)] flex flex-col md:flex-row items-center gap-5 sm:gap-8">
+        <div className="w-full md:w-auto flex flex-col items-center justify-center text-center pb-4 md:pb-0 border-b md:border-b-0 md:border-r border-[var(--theme-border)] md:pr-8 shrink-0 min-w-[180px]">
           <span className="text-xs font-semibold text-[var(--theme-contrast)]/70">
             Fırsat Puanı
           </span>
@@ -81,7 +81,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
           </span>
         </div>
 
-        <div className="flex-1 space-y-4">
+        <div className="w-full flex-1 space-y-4">
           <div>
             <h3 className="text-base font-bold text-[var(--theme-contrast)] mb-1.5">
               İşletme Durum Özeti
@@ -91,7 +91,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--theme-border)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[var(--theme-border)]">
             <div className="text-xs text-[var(--theme-contrast)]/75">
               Önerilen Hizmet:{' '}
               <strong className="text-[var(--theme-contrast)]">
@@ -102,10 +102,10 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             <button
               type="button"
               onClick={onSwitchToProposal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
             >
               <span>Hazır Teklif Mesajına Geç</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="shrink-0" />
             </button>
           </div>
         </div>
@@ -143,7 +143,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 href={`https://wa.me/${formatWhatsAppNumber(effectivePhone)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-semibold"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-semibold"
               >
                 <MessageSquare size={13} />
                 <span>WhatsApp Aç</span>
@@ -253,24 +253,25 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
           <button
             type="button"
             onClick={() => setShowOpportunities(!showOpportunities)}
-            className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
+            className="w-full px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
           >
-            <div>
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span className="text-sm font-bold text-[var(--theme-contrast)]">
                 Tespit Edilen Eksikler ve İyileştirme Fırsatları
               </span>
-              <span className="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-surface)] text-[var(--theme-contrast)] border border-[var(--theme-border)]">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-surface)] text-[var(--theme-contrast)] border border-[var(--theme-border)] whitespace-nowrap">
                 {opportunities.length} Madde
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-primary)]">
-              <span>{showOpportunities ? 'Gizle' : 'Detayları Göster'}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--theme-primary)] shrink-0 whitespace-nowrap">
+              <span className="sm:hidden">{showOpportunities ? 'Gizle' : 'Göster'}</span>
+              <span className="hidden sm:inline">{showOpportunities ? 'Gizle' : 'Detayları Göster'}</span>
               {showOpportunities ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </span>
           </button>
 
           {showOpportunities && (
-            <div className="px-6 pb-6 pt-2 border-t border-[var(--theme-border)]">
+            <div className="px-4 pb-4 sm:px-6 sm:pb-6 pt-2 border-t border-[var(--theme-border)]">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                 {opportunities.map((opp, i) => (
                   <div
@@ -291,24 +292,25 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             <button
               type="button"
               onClick={() => setShowTechnicalChecklist(!showTechnicalChecklist)}
-              className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
+              className="w-full px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--theme-muted)]/30 transition-colors cursor-pointer"
             >
-              <div>
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="text-sm font-bold text-[var(--theme-contrast)]">
                   Web Sitesi Kontrol Tablosu
                 </span>
-                <span className="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-surface)] text-[var(--theme-contrast)] border border-[var(--theme-border)]">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-surface)] text-[var(--theme-contrast)] border border-[var(--theme-border)] whitespace-nowrap">
                   {missingCount} Eksik / {checkItems.length} Kriter
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-primary)]">
-                <span>{showTechnicalChecklist ? 'Gizle' : 'Detayları Göster'}</span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--theme-primary)] shrink-0 whitespace-nowrap">
+                <span className="sm:hidden">{showTechnicalChecklist ? 'Gizle' : 'Göster'}</span>
+                <span className="hidden sm:inline">{showTechnicalChecklist ? 'Gizle' : 'Detayları Göster'}</span>
                 {showTechnicalChecklist ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </span>
             </button>
 
             {showTechnicalChecklist && (
-              <div className="px-6 pb-6 pt-3 border-t border-[var(--theme-border)]">
+              <div className="px-4 pb-4 sm:px-6 sm:pb-6 pt-3 border-t border-[var(--theme-border)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {checkItems.map((item, idx) => (
                     <div

@@ -331,19 +331,19 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 sm:p-6 overflow-hidden overscroll-contain">
-      <div className="bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-        <div className="bg-[var(--theme-canvas)] px-7 py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-4 shrink-0">
-          <div>
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-2.5 sm:p-6 overflow-hidden overscroll-contain">
+      <div className="bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto max-h-[94dvh] sm:max-h-[92vh] flex flex-col">
+        <div className="bg-[var(--theme-canvas)] px-4 py-3.5 sm:px-7 sm:py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-3 shrink-0">
+          <div className="min-w-0">
             <span className="text-xs font-semibold text-[var(--theme-primary)]">
               {merchant?.category_label || merchant?.category || 'İşletme İnceleme Raporu'}
             </span>
-            <h2 className="text-2xl font-bold text-[var(--theme-contrast)] mt-0.5">
+            <h2 className="text-lg sm:text-2xl font-bold text-[var(--theme-contrast)] mt-0.5 leading-snug break-words">
               {displayName}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {onReAudit && (
               <button
                 onClick={onReAudit}
@@ -362,50 +362,57 @@ export const AuditModal: React.FC<AuditModalProps> = ({
           </div>
         </div>
 
-        <div className="bg-[var(--theme-canvas)] px-7 py-3 border-b border-[var(--theme-border)] flex flex-wrap items-center gap-3 shrink-0">
+        <div
+          className={`bg-[var(--theme-canvas)] px-4 py-2.5 sm:px-7 sm:py-3 border-b border-[var(--theme-border)] grid ${
+            !hasWebsite ? 'grid-cols-3' : 'grid-cols-2'
+          } sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-3 shrink-0`}
+        >
           <button
             type="button"
             onClick={() => setMainTab('overview')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               mainTab === 'overview'
                 ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                 : 'bg-[var(--theme-surface)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)]'
             }`}
           >
-            <FileText size={16} />
-            <span>1. Özet ve İletişim</span>
+            <FileText size={15} className="shrink-0" />
+            <span className="sm:hidden">Özet</span>
+            <span className="hidden sm:inline">1. Özet ve İletişim</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMainTab('proposal')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               mainTab === 'proposal'
                 ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                 : 'bg-[var(--theme-surface)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)]'
             }`}
           >
-            <Wand2 size={16} />
-            <span>2. Hazır Teklif Mesajı</span>
+            <Wand2 size={15} className="shrink-0" />
+            <span className="sm:hidden">Teklif</span>
+            <span className="hidden sm:inline">2. Hazır Teklif Mesajı</span>
           </button>
 
           {!hasWebsite && (
             <button
               type="button"
               onClick={handleOpenDemoSite}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 mainTab === 'demo_site'
                   ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                   : 'bg-[var(--theme-surface)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)]'
               }`}
             >
-              <LayoutTemplate size={16} />
-              <span>3. Örnek Site Taslağı</span>
+              <LayoutTemplate size={15} className="shrink-0" />
+              <span className="sm:hidden">Örnek Site</span>
+              <span className="hidden sm:inline">3. Örnek Site Taslağı</span>
             </button>
           )}
         </div>
 
-        <div className="p-7 sm:p-9 space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1">
+        <div className="p-4 sm:p-8 space-y-5 sm:space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1">
           {pitchStatusMessage && (
             <div className="px-4 py-3 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-primary)] text-[var(--theme-contrast)] text-sm flex items-center gap-2">
               <CheckCircle2 size={16} className="text-[var(--theme-primary)] shrink-0" />
@@ -460,37 +467,40 @@ export const AuditModal: React.FC<AuditModalProps> = ({
           )}
         </div>
 
-        <div className="px-7 py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3.5 sm:px-7 sm:py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 shrink-0">
           <button
+            type="button"
+            onClick={onSaveLead}
+            disabled={isSavingLead || saveLeadSuccess}
+            className="col-span-2 sm:order-3 w-full sm:w-auto h-11 sm:h-auto px-5 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] transition-colors text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-50"
+          >
+            <BookmarkPlus size={17} className="shrink-0" />
+            <span>
+              {isSavingLead
+                ? 'Kaydediliyor...'
+                : saveLeadSuccess
+                  ? 'Listeye Kaydedildi'
+                  : 'Müşteri Listeme Kaydet'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={onClose}
-            className="bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+            className="col-span-1 sm:order-1 sm:mr-auto w-full sm:w-auto h-10 sm:h-auto bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
           >
             Kapat
           </button>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleDownloadPdf}
-              disabled={isExportingPdf}
-              className="px-4 py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-sm font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <FileDown size={16} />
-              <span>{isExportingPdf ? 'PDF Hazırlanıyor...' : 'PDF Rapor İndir'}</span>
-            </button>
-            <button
-              onClick={onSaveLead}
-              disabled={isSavingLead || saveLeadSuccess}
-              className="px-5 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] transition-colors text-sm font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <BookmarkPlus size={17} />
-              <span>
-                {isSavingLead
-                  ? 'Kaydediliyor...'
-                  : saveLeadSuccess
-                    ? 'Listeye Kaydedildi'
-                    : 'Müşteri Listeme Kaydet'}
-              </span>
-            </button>
-          </div>
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isExportingPdf}
+            className="col-span-1 sm:order-2 w-full sm:w-auto h-10 sm:h-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer disabled:opacity-50"
+          >
+            <FileDown size={15} className="shrink-0" />
+            <span>{isExportingPdf ? 'PDF Hazırlanıyor...' : 'PDF Rapor İndir'}</span>
+          </button>
         </div>
       </div>
     </div>

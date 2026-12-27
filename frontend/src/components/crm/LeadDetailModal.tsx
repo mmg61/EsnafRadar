@@ -68,63 +68,63 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
       <div className="bg-[var(--theme-surface)] w-full max-w-2xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-        <div className="bg-[var(--theme-canvas)] px-6 py-4 border-b border-[var(--theme-border)] flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-[var(--theme-contrast)]">{lead.merchant.name}</h3>
+        <div className="bg-[var(--theme-canvas)] px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--theme-border)] flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-[var(--theme-contrast)] break-words">{lead.merchant.name}</h3>
             <p className="text-xs text-[var(--theme-contrast)]/80">
               Müşteri Not Defteri, Geri Arama Hatırlatıcısı ve İletişim Kayıtları
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border border-[var(--theme-border)] cursor-pointer"
+            className="p-2 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border border-[var(--theme-border)] cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex border-b border-[var(--theme-border)] bg-[var(--theme-canvas)] px-6 pt-2 gap-4">
+        <div className="flex border-b border-[var(--theme-border)] bg-[var(--theme-canvas)] px-4 sm:px-6 pt-2 gap-4 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => onSelectTab('notes')}
-            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               detailTab === 'notes'
                 ? 'border-[var(--theme-primary)] text-[var(--theme-primary)]'
                 : 'border-transparent text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
             }`}
           >
-            <StickyNote size={14} />
+            <StickyNote size={14} className="shrink-0" />
             <span>Görüşme Notları ({lead.notes?.length || 0})</span>
           </button>
 
           <button
             type="button"
             onClick={() => onSelectTab('reminder')}
-            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               detailTab === 'reminder'
                 ? 'border-amber-500 text-amber-500'
                 : 'border-transparent text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
             }`}
           >
-            <CalendarClock size={14} />
+            <CalendarClock size={14} className="shrink-0" />
             <span>Geri Arama Hatırlatıcısı</span>
           </button>
 
           <button
             type="button"
             onClick={() => onSelectTab('outreach')}
-            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               detailTab === 'outreach'
                 ? 'border-[var(--theme-primary)] text-[var(--theme-primary)]'
                 : 'border-transparent text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
             }`}
           >
-            <History size={14} />
+            <History size={14} className="shrink-0" />
             <span>İletişim Geçmişi ({lead.outreach_logs?.length || 0})</span>
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1 space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {detailTab === 'notes' && (
             <>
               <form onSubmit={onAddNote} className="space-y-2">
@@ -280,8 +280,8 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   {lead.reminder_at && (
                     <>
                       <button
@@ -306,7 +306,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSavingReminder || !reminderDateInput}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Bell size={14} />
                   <span>{isSavingReminder ? 'Kaydediliyor...' : 'Hatırlatıcıyı Kaydet'}</span>

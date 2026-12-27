@@ -28,58 +28,60 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-[var(--theme-canvas)] px-5 py-3.5 rounded-2xl border border-[var(--theme-border)] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[var(--theme-canvas)] px-4 py-3.5 sm:px-5 rounded-2xl border border-[var(--theme-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h3 className="text-sm font-bold text-[var(--theme-contrast)]">
           {merchantName} — Örnek Site Önizlemesi
         </h3>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex bg-[var(--theme-surface)] p-1 rounded-xl border border-[var(--theme-border)]">
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+          <div className="grid grid-cols-2 sm:inline-flex bg-[var(--theme-surface)] p-1 rounded-xl border border-[var(--theme-border)]">
             <button
               type="button"
               onClick={() => setPreviewDevice('desktop')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 previewDevice === 'desktop'
                   ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                   : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
               }`}
             >
-              <Monitor size={14} />
+              <Monitor size={14} className="shrink-0" />
               <span>Bilgisayar</span>
             </button>
             <button
               type="button"
               onClick={() => setPreviewDevice('mobile')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 previewDevice === 'mobile'
                   ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                   : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
               }`}
             >
-              <Smartphone size={14} />
+              <Smartphone size={14} className="shrink-0" />
               <span>Telefon</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenInNewTab}
-            disabled={!demoSiteHtml}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold cursor-pointer disabled:opacity-50"
-          >
-            <ExternalLink size={14} />
-            <span>Tam Ekran</span>
-          </button>
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenInNewTab}
+              disabled={!demoSiteHtml}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
+            >
+              <ExternalLink size={14} className="shrink-0" />
+              <span>Tam Ekran</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={onDownloadHtml}
-            disabled={!demoSiteHtml}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold cursor-pointer disabled:opacity-50"
-          >
-            <FileDown size={14} />
-            <span>İndir (.html)</span>
-          </button>
+            <button
+              type="button"
+              onClick={onDownloadHtml}
+              disabled={!demoSiteHtml}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
+            >
+              <FileDown size={14} className="shrink-0" />
+              <span>İndir (.html)</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -97,8 +99,8 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
             srcDoc={nonInteractivePreviewHtml}
             className={`rounded-xl border border-[var(--theme-border)] transition-all duration-200 ${
               previewDevice === 'mobile'
-                ? 'w-[390px] h-[600px]'
-                : 'w-full h-[560px]'
+                ? 'w-[390px] max-w-full h-[480px] sm:h-[600px]'
+                : 'w-full h-[460px] sm:h-[560px]'
             }`}
           />
         </div>
