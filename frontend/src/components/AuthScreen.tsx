@@ -255,12 +255,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--theme-canvas)] text-[var(--theme-contrast)] flex flex-col lg:flex-row font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--theme-canvas)] text-[var(--theme-contrast)] flex flex-col lg:flex-row font-sans relative overflow-x-hidden">
       <AuthMissionPanel />
 
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 sm:p-10 lg:p-16 order-1 lg:order-2">
+      <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 py-8 sm:p-10 lg:p-16 order-1 lg:order-2">
         <div className="relative z-10 w-full max-w-md bg-[var(--theme-surface)] rounded-2xl border border-[var(--theme-border)] shadow-sm overflow-hidden">
-          <div className="p-6 sm:p-8">
+          <div className="p-5 sm:p-8">
             <div className="flex items-center justify-center gap-3 mb-6">
               <div className="w-11 h-11 rounded-xl bg-[var(--theme-primary)] border border-[var(--theme-border)] flex items-center justify-center text-[var(--theme-on-primary)]">
                 <Radar size={24} />
@@ -555,7 +555,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   )}
 
                   {TURNSTILE_SITE_KEY && (
-                    <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl p-3 flex flex-col items-center justify-center">
+                    <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-2 py-3 sm:p-3 flex flex-col items-center justify-center overflow-hidden">
                       <div ref={turnstileContainerRef} />
                       <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-contrast)]/75 mt-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]" />

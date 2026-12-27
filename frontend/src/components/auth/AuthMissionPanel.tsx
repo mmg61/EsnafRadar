@@ -3,10 +3,10 @@ import { Users, MapPin, Globe } from 'lucide-react';
 
 export const AuthMissionPanel: React.FC = () => {
   return (
-    <div className="relative z-10 lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-b lg:border-b-0 lg:border-r border-[var(--theme-border)] p-8 lg:p-14 flex flex-col justify-center order-2 lg:order-1">
+    <div className="relative z-10 w-full lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-t lg:border-t-0 lg:border-r border-[var(--theme-border)] px-6 py-12 sm:p-10 lg:p-14 flex flex-col justify-center order-2 lg:order-1">
       <div className="flex flex-col justify-center max-w-lg mx-auto w-full py-6">
         <div className="text-center flex flex-col items-center">
-          <h2 className="text-2xl lg:text-3xl font-bold text-[var(--theme-hero-text)] leading-snug tracking-tight">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--theme-hero-text)] leading-snug tracking-tight">
             Yerel İşletmelerin Dijital Varlıklarını Analiz Edin ve Satış Süreçlerini Yönetin
           </h2>
           <p className="mt-4 text-sm text-[var(--theme-hero-text)]/80 leading-relaxed max-w-md">

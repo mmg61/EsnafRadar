@@ -160,7 +160,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           </div>
 
           {hasTurnstileKey && (
-            <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl p-3 flex flex-col items-center justify-center">
+            <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-2 py-3 sm:p-3 flex flex-col items-center justify-center overflow-hidden">
               <div ref={turnstileContainerRef} />
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-contrast)]/75 mt-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]" />
