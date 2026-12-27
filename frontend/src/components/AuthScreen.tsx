@@ -6,7 +6,8 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  ArrowDown
 } from 'lucide-react';
 import { AuthMissionPanel } from './auth/AuthMissionPanel';
 import { PasswordStrengthBox } from './auth/PasswordStrengthBox';
@@ -63,6 +64,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   const turnstileContainerRef = React.useRef<HTMLDivElement>(null);
   const turnstileWidgetId = React.useRef<string | null>(null);
+  const missionPanelRef = React.useRef<HTMLDivElement>(null);
+
+  const handleScrollToMission = () => {
+    missionPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const resetTurnstile = () => {
     setTurnstileToken(null);
@@ -256,9 +262,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[var(--theme-canvas)] text-[var(--theme-contrast)] flex flex-col lg:flex-row font-sans relative overflow-x-hidden">
-      <AuthMissionPanel />
+      <AuthMissionPanel panelRef={missionPanelRef} />
 
-      <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 py-8 sm:p-10 lg:p-16 order-1 lg:order-2">
+      <div className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-auto lg:flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-20 sm:p-10 lg:p-16 order-1 lg:order-2">
         <div className="relative z-10 w-full max-w-md bg-[var(--theme-surface)] rounded-2xl border border-[var(--theme-border)] shadow-sm overflow-hidden">
           <div className="p-5 sm:p-8">
             <div className="flex items-center justify-center gap-3 mb-6">
@@ -578,6 +584,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             )}
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handleScrollToMission}
+          aria-label="Platform açıklamasına kaydır"
+          className="lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-surface)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+        >
+          <ArrowDown size={20} />
+        </button>
       </div>
     </div>
   );

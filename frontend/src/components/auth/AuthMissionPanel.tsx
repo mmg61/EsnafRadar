@@ -1,9 +1,16 @@
 import React from 'react';
 import { Users, MapPin, Globe } from 'lucide-react';
 
-export const AuthMissionPanel: React.FC = () => {
+interface AuthMissionPanelProps {
+  panelRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({ panelRef }) => {
   return (
-    <div className="relative z-10 w-full lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-t lg:border-t-0 lg:border-r border-[var(--theme-border)] px-6 py-12 sm:p-10 lg:p-14 flex flex-col justify-center order-2 lg:order-1">
+    <div
+      ref={panelRef}
+      className="relative z-10 w-full min-h-dvh lg:min-h-screen lg:w-[46%] bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-t lg:border-t-0 lg:border-r border-[var(--theme-border)] px-6 py-12 sm:p-10 lg:p-14 flex flex-col justify-center order-2 lg:order-1"
+    >
       <div className="flex flex-col justify-center max-w-lg mx-auto w-full py-6">
         <div className="text-center flex flex-col items-center">
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--theme-hero-text)] leading-snug tracking-tight">
