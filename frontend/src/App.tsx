@@ -30,7 +30,10 @@ import {
   LogOut,
   ChevronRight,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Menu,
+  X,
+  Globe
 } from 'lucide-react';
 
 function App() {
@@ -38,6 +41,7 @@ function App() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => getSavedTheme());
   const [uiLanguage, setUiLanguage] = useState<UiLanguage>('tr');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   React.useEffect(() => {
     applyAndSaveTheme(currentTheme);
@@ -188,10 +192,16 @@ function App() {
 
   React.useEffect(() => {
     const updateCols = () => {
-      if (window.innerWidth >= 1024) setGridCols(5);
-      else if (window.innerWidth >= 768) setGridCols(3);
-      else if (window.innerWidth >= 640) setGridCols(2);
-      else setGridCols(1);
+      if (window.innerWidth >= 1024) {
+        setGridCols(5);
+        setIsMobileMenuOpen(false);
+      } else if (window.innerWidth >= 768) {
+        setGridCols(3);
+      } else if (window.innerWidth >= 640) {
+        setGridCols(2);
+      } else {
+        setGridCols(1);
+      }
     };
     window.addEventListener('resize', updateCols);
     return () => window.removeEventListener('resize', updateCols);
@@ -380,6 +390,7 @@ function App() {
   };
 
   const handleLogout = () => {
+    setIsMobileMenuOpen(false);
     setToken(null);
     localStorage.removeItem('token');
     setMerchants([]);
@@ -491,38 +502,40 @@ function App() {
         />
       )}
 
-      <header className="border-b border-[var(--theme-border)] bg-[var(--theme-surface)] sticky top-0 z-50">
+      <header className="border-b border-[var(--theme-border)] bg-[var(--theme-surface)] sticky top-0 z-[1100]">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2.5 text-[var(--theme-primary)]">
+          <div className="flex items-center gap-4 xl:gap-5 min-w-0">
+            <div className="flex items-center gap-2.5 text-[var(--theme-primary)] shrink-0">
               <div className="w-8 h-8 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] flex items-center justify-center">
                 <Radar size={18} />
               </div>
-              <span className="text-xl font-bold tracking-tight">EsnafRadar</span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap">EsnafRadar</span>
             </div>
 
-            {/* Navigasyon Sekmeleri */}
-            <nav className="flex items-center h-[42px] gap-1.5 bg-[var(--theme-canvas)] p-1 rounded-xl border border-[var(--theme-border)]">
+            {/* Masaüstü Navigasyon Sekmeleri */}
+            <nav className="hidden lg:flex items-center h-[42px] gap-1 xl:gap-1.5 bg-[var(--theme-canvas)] p-1 rounded-xl border border-[var(--theme-border)]">
               <button
+                type="button"
                 onClick={() => setActiveTab('radar')}
-                className={`flex items-center h-8 gap-2 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center h-8 gap-2 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeTab === 'radar'
                     ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                     : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                 }`}
               >
-                <Compass size={16} />
+                <Compass size={16} className="shrink-0" />
                 <span>Harita Radarı</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('crm')}
-                className={`flex items-center h-8 gap-2 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center h-8 gap-2 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeTab === 'crm'
                     ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                     : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                 }`}
               >
-                <Users size={16} />
+                <Users size={16} className="shrink-0" />
                 <span>Kayıtlı Müşterilerim</span>
                 {dueReminderCount > 0 && (
                   <span
@@ -540,25 +553,27 @@ function App() {
                 )}
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('profile')}
-                className={`flex items-center h-8 gap-2 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center h-8 gap-2 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeTab === 'profile'
                     ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                     : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                 }`}
               >
-                <User size={16} />
+                <User size={16} className="shrink-0" />
                 <span>Profilim</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('settings')}
-                className={`flex items-center h-8 gap-2 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex items-center h-8 gap-2 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeTab === 'settings'
                     ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                     : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                 }`}
               >
-                <Settings size={16} />
+                <Settings size={16} className="shrink-0" />
                 <span>Ayarlar</span>
               </button>
               <span className="w-px h-5 bg-[var(--theme-border)] mx-0.5 shrink-0" aria-hidden="true" />
@@ -570,16 +585,186 @@ function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Masaüstü Çıkış Butonu */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <button
+              type="button"
               onClick={handleLogout}
-              className="group flex items-center h-[42px] gap-2 px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:bg-[var(--theme-muted)] hover:text-[var(--theme-contrast)] transition-colors cursor-pointer font-semibold text-sm"
+              className="group flex items-center h-[42px] gap-2 px-3.5 xl:px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:bg-[var(--theme-muted)] hover:text-[var(--theme-contrast)] transition-colors cursor-pointer font-semibold text-sm whitespace-nowrap shrink-0"
             >
-              <LogOut size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+              <LogOut size={16} className="transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
               <span>Çıkış Yap</span>
             </button>
           </div>
+
+          {/* Mobil Üst Kontroller */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <LanguageSelector
+              language={uiLanguage}
+              onChange={setUiLanguage}
+              variant="compact"
+            />
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(prev => !prev)}
+              aria-label={isMobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+              aria-expanded={isMobileMenuOpen}
+              className="relative w-10 h-10 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)]/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {!isMobileMenuOpen && dueReminderCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500"
+                />
+              )}
+            </button>
+          </div>
         </div>
+
+        {/* Mobil Açılır Menü Çekmecesi */}
+        {isMobileMenuOpen && (
+          <>
+            <div
+              className="fixed inset-0 top-16 bg-black/45 z-[1050] lg:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <nav
+              aria-label="Mobil navigasyon menüsü"
+              className="relative z-[1100] lg:hidden border-t border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 py-3.5 shadow-2xl space-y-1.5"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('radar');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full h-11 flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'radar'
+                    ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                    : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-canvas)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Compass size={17} className="shrink-0" />
+                  <span>Harita Radarı</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('crm');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full h-11 flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'crm'
+                    ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                    : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-canvas)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Users size={17} className="shrink-0" />
+                  <span>Kayıtlı Müşterilerim</span>
+                </span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  {dueReminderCount > 0 && (
+                    <span className="inline-flex items-center gap-1 bg-amber-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                      <Bell size={11} />
+                      {dueReminderCount}
+                    </span>
+                  )}
+                  {savedLeadCount > 0 && (
+                    <span className="bg-[var(--theme-muted)] text-[var(--theme-contrast)] text-xs px-2 py-0.5 rounded-full font-bold border border-[var(--theme-border)]">
+                      {savedLeadCount}
+                    </span>
+                  )}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('profile');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full h-11 flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'profile'
+                    ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                    : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-canvas)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <User size={17} className="shrink-0" />
+                  <span>Profilim</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('settings');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`w-full h-11 flex items-center justify-between gap-2 px-3.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'settings'
+                    ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                    : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-canvas)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Settings size={17} className="shrink-0" />
+                  <span>Ayarlar</span>
+                </span>
+              </button>
+
+              {/* Mobil Dil Seçimi Satırı */}
+              <div className="pt-2.5 mt-1 border-t border-[var(--theme-border)] flex items-center justify-between gap-3 px-1">
+                <span className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-contrast)]/80">
+                  <Globe size={15} className="text-[var(--theme-primary)] shrink-0" />
+                  <span>Dil Seçimi</span>
+                </span>
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-border)]">
+                  <button
+                    type="button"
+                    onClick={() => setUiLanguage('tr')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      uiLanguage === 'tr'
+                        ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                        : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
+                    }`}
+                  >
+                    TR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUiLanguage('en')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      uiLanguage === 'en'
+                        ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                        : 'text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)]'
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobil Çıkış Yap Butonu */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] transition-colors cursor-pointer font-semibold text-sm"
+                >
+                  <LogOut size={16} className="shrink-0" />
+                  <span>Çıkış Yap</span>
+                </button>
+              </div>
+            </nav>
+          </>
+        )}
       </header>
 
       <main className="container mx-auto px-4 py-8">

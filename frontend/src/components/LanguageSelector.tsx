@@ -17,7 +17,7 @@ const LANGUAGE_OPTIONS: LanguageOption[] = [
 interface LanguageSelectorProps {
   language: UiLanguage;
   onChange: (lang: UiLanguage) => void;
-  variant?: 'nav' | 'standalone';
+  variant?: 'nav' | 'standalone' | 'compact';
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
@@ -58,16 +58,35 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-label="Dil seçimi"
-          className={`flex items-center h-8 gap-1.5 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+          className={`flex items-center h-8 gap-1.5 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             isOpen
               ? 'bg-[var(--theme-surface)] text-[var(--theme-contrast)]'
               : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
           }`}
         >
           <Globe size={15} className="text-[var(--theme-primary)] shrink-0" />
-          <span>{current.label}</span>
+          <span className="hidden xl:inline">{current.label}</span>
+          <span className="xl:hidden">{current.code}</span>
           <ChevronDown
             size={14}
+            className={`text-[var(--theme-contrast)]/65 transition-transform duration-150 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+      ) : variant === 'compact' ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(prev => !prev)}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-label="Dil seçimi"
+          className="flex items-center h-10 gap-1.5 px-2.5 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)]/60 border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-contrast)] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+        >
+          <Globe size={15} className="text-[var(--theme-primary)] shrink-0" />
+          <span>{current.code}</span>
+          <ChevronDown
+            size={13}
             className={`text-[var(--theme-contrast)]/65 transition-transform duration-150 ${
               isOpen ? 'rotate-180' : ''
             }`}
