@@ -7,7 +7,8 @@ import {
   Wand2,
   FileDown,
   FileText,
-  LayoutTemplate
+  LayoutTemplate,
+  ExternalLink
 } from 'lucide-react';
 import {
   getAiStatus,
@@ -120,7 +121,6 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   const merchant = auditResult.merchant;
   const effectiveWebsite = auditResult.discovered_website || merchant?.website || null;
   const hasWebsite = Boolean(effectiveWebsite || auditResult.has_website);
-  const isDemoSiteTab = mainTab === 'demo_site' && !hasWebsite;
 
   const allPhones: string[] = normalizeAndDeduplicatePhones([
     merchant?.phone,
@@ -212,8 +212,81 @@ export const AuditModal: React.FC<AuditModalProps> = ({
     }
   };
 
+  const openDemoHtmlInTab = (html: string) => {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const handleOpenDemoSite = async () => {
     if (hasWebsite) return;
+
+    const isPhoneScreen =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
+    if (isPhoneScreen) {
+      if (demoSiteHtml) {
+        openDemoHtmlInTab(demoSiteHtml);
+        return;
+      }
+      if (isGeneratingDemoSite || !activeToken) return;
+
+      const pendingTab = window.open('', '_blank');
+      if (pendingTab) {
+        pendingTab.opener = null;
+        try {
+          pendingTab.document.title = `${displayName} — Örnek Web Sitesi`;
+          pendingTab.document.body.style.cssText =
+            'margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#f6f5f2;color:#1c1917;font-size:15px;';
+          pendingTab.document.body.textContent = 'Örnek web sitesi hazırlanıyor...';
+        } catch {
+          // Sekme başlığı/metni güncellenemezse devam et
+        }
+      }
+
+      setIsGeneratingDemoSite(true);
+      try {
+        const res = await generateDemoSite(
+          {
+            merchant_name: displayName,
+            category: merchant?.category_label || merchant?.category || 'Yerel İşletme',
+            phone: effectivePhone,
+            email: effectiveEmail,
+            address: merchant?.address || null,
+            opening_hours: merchant?.opening_hours || null,
+            instagram: socialLinks.instagram || merchant?.instagram || null,
+            latitude: merchant?.latitude || null,
+            longitude: merchant?.longitude || null
+          },
+          activeToken
+        );
+        const html = res.html_content || '';
+        setDemoSiteHtml(html);
+
+        if (!html) {
+          if (pendingTab && !pendingTab.closed) pendingTab.close();
+          setPitchStatusMessage('Örnek site taslağı oluşturulamadı.');
+          return;
+        }
+
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = window.URL.createObjectURL(blob);
+        if (pendingTab && !pendingTab.closed) {
+          pendingTab.location.replace(url);
+        } else {
+          setMainTab('demo_site');
+        }
+      } catch (err: unknown) {
+        if (pendingTab && !pendingTab.closed) pendingTab.close();
+        setPitchStatusMessage(
+          (err instanceof Error ? err.message : '') || 'Örnek site taslağı oluşturulamadı.'
+        );
+      } finally {
+        setIsGeneratingDemoSite(false);
+      }
+      return;
+    }
+
     setMainTab('demo_site');
     if (demoSiteHtml || isGeneratingDemoSite || !activeToken) return;
     setIsGeneratingDemoSite(true);
@@ -242,9 +315,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
 
   const handleOpenDemoInNewTab = () => {
     if (!demoSiteHtml) return;
-    const blob = new Blob([demoSiteHtml], { type: 'text/html;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openDemoHtmlInTab(demoSiteHtml);
   };
 
   const handleDownloadDemoHtml = () => {
@@ -332,14 +403,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-1.5 sm:p-6 overflow-hidden overscroll-contain">
-      <div
-        className={`bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto flex flex-col ${
-          isDemoSiteTab
-            ? 'h-[95dvh] md:h-auto max-h-[95dvh] md:max-h-[92vh]'
-            : 'max-h-[94dvh] sm:max-h-[92vh]'
-        }`}
-      >
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-hidden overscroll-contain">
+      <div className="bg-[var(--theme-surface)] w-full max-w-5xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden my-auto max-h-[94dvh] sm:max-h-[92vh] flex flex-col">
         <div className="bg-[var(--theme-canvas)] px-4 py-3 sm:px-7 sm:py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-3 shrink-0">
           <div className="min-w-0">
             <span className="text-xs font-semibold text-[var(--theme-primary)]">
@@ -406,26 +471,22 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             <button
               type="button"
               onClick={handleOpenDemoSite}
-              className={`h-10 sm:h-auto flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              disabled={isGeneratingDemoSite}
+              className={`h-10 sm:h-auto flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer disabled:opacity-60 ${
                 mainTab === 'demo_site'
                   ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                   : 'bg-[var(--theme-surface)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)]'
               }`}
             >
-              <LayoutTemplate size={15} className="hidden sm:block shrink-0" />
-              <span className="sm:hidden">Örnek Site</span>
-              <span className="hidden sm:inline">3. Örnek Site Taslağı</span>
+              <ExternalLink size={13} className="md:hidden shrink-0" />
+              <LayoutTemplate size={15} className="hidden md:block shrink-0" />
+              <span className="md:hidden">{isGeneratingDemoSite ? 'Açılıyor...' : 'Örnek Site'}</span>
+              <span className="hidden md:inline">3. Örnek Site Taslağı</span>
             </button>
           )}
         </div>
 
-        <div
-          className={
-            isDemoSiteTab
-              ? 'p-3 md:p-8 flex-1 min-h-0 flex flex-col gap-3 md:block md:space-y-7 overflow-y-auto no-scrollbar overscroll-contain'
-              : 'p-5 sm:p-8 space-y-5 sm:space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1'
-          }
-        >
+        <div className="p-5 sm:p-8 space-y-5 sm:space-y-7 overflow-y-auto no-scrollbar overscroll-contain flex-1">
           {pitchStatusMessage && (
             <div className="px-4 py-3 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-primary)] text-[var(--theme-contrast)] text-sm flex items-center gap-2">
               <CheckCircle2 size={16} className="text-[var(--theme-primary)] shrink-0" />
@@ -480,13 +541,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
           )}
         </div>
 
-        <div
-          className={`px-5 py-4 sm:px-7 sm:py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] ${
-            isDemoSiteTab
-              ? 'hidden md:flex md:items-center gap-3.5'
-              : 'grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-3.5'
-          } shrink-0`}
-        >
+        <div className="px-5 py-4 sm:px-7 sm:py-4 border-t border-[var(--theme-border)] bg-[var(--theme-canvas)] grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-3.5 shrink-0">
           <button
             type="button"
             onClick={onSaveLead}
