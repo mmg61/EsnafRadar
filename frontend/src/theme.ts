@@ -1,3 +1,5 @@
+import { readDevicePreference, writeDevicePreference } from './devicePreferences';
+
 export type ThemeId = 'midnight' | 'forest' | 'ocean' | 'anthracite';
 
 export interface ThemeOption {
@@ -112,17 +114,19 @@ export const THEME_OPTIONS: ThemeOption[] = [
 ];
 
 const VALID_THEME_IDS: Set<string> = new Set(THEME_OPTIONS.map(t => t.id));
+const LEGACY_THEME_KEYS = ['esnafradar_theme'];
 
 export function getSavedTheme(): ThemeId {
-  try {
-    const raw = localStorage.getItem(THEME_STORAGE_KEY);
-    if (raw && VALID_THEME_IDS.has(raw)) {
-      return raw as ThemeId;
-    }
-  } catch {
-    // localStorage erisimi kapaliysa varsayilana don
-  }
-  return 'midnight';
+  const saved = readDevicePreference(
+    THEME_STORAGE_KEY,
+    v => VALID_THEME_IDS.has(v),
+    LEGACY_THEME_KEYS
+  );
+  return (saved as ThemeId) || 'midnight';
+}
+
+export function persistThemePreference(theme: ThemeId): void {
+  writeDevicePreference(THEME_STORAGE_KEY, theme);
 }
 
 export function updateFaviconForTheme(theme: ThemeId): void {
@@ -157,11 +161,7 @@ export function updateFaviconForTheme(theme: ThemeId): void {
 }
 
 export function applyAndSaveTheme(theme: ThemeId): void {
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    // localStorage erisimi kapaliysa varsayilana don
-  }
+  persistThemePreference(theme);
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', theme);
     updateFaviconForTheme(theme);

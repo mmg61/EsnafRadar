@@ -1,23 +1,19 @@
+import { readDevicePreference, writeDevicePreference } from '../devicePreferences';
+
 export type UiLanguage = 'tr' | 'en';
 
 export const LANGUAGE_STORAGE_KEY = 'esnafradar_ui_lang';
 
 export function getSavedLanguage(): UiLanguage {
-  try {
-    const raw = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (raw === 'en' || raw === 'tr') return raw;
-  } catch {
-    // localStorage erisimi kapaliysa varsayilana don
-  }
-  return 'tr';
+  const saved = readDevicePreference(
+    LANGUAGE_STORAGE_KEY,
+    (v): v is UiLanguage => v === 'tr' || v === 'en'
+  );
+  return (saved as UiLanguage) || 'tr';
 }
 
 export function applyAndSaveLanguage(lang: UiLanguage): void {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-  } catch {
-    // localStorage erisimi kapaliysa sessizce devam et
-  }
+  writeDevicePreference(LANGUAGE_STORAGE_KEY, lang);
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
   }

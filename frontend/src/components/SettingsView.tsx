@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { THEME_OPTIONS, type ThemeId, type ThemeOption } from '../theme';
+import { THEME_OPTIONS, getSavedTheme, persistThemePreference, type ThemeId, type ThemeOption } from '../theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   Palette,
@@ -43,6 +43,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
     };
   }, [isCompiling]);
 
+  useEffect(() => {
+    const syncPreviewTheme = () => {
+      if (!isCompiling) {
+        const latest = getSavedTheme();
+        setPreviewThemeId(prev => (prev === latest ? prev : latest));
+      }
+    };
+    window.addEventListener('storage', syncPreviewTheme);
+    window.addEventListener('pageshow', syncPreviewTheme);
+    return () => {
+      window.removeEventListener('storage', syncPreviewTheme);
+      window.removeEventListener('pageshow', syncPreviewTheme);
+    };
+  }, [isCompiling]);
+
   const selectedThemeObj: ThemeOption =
     THEME_OPTIONS.find(tOpt => tOpt.id === previewThemeId) || THEME_OPTIONS[0];
   const activeThemeObj: ThemeOption =
@@ -55,6 +70,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
     if (isCompiling || previewThemeId === currentTheme) return;
 
     const targetLabel = getThemeLabel(selectedThemeObj);
+    persistThemePreference(previewThemeId);
     setStatusBanner(null);
     setIsCompiling(true);
     setCompileStepIndex(0);

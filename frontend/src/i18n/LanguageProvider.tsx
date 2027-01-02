@@ -5,6 +5,7 @@ import {
   getSavedLanguage,
   type UiLanguage,
 } from './translations';
+import { requestPersistentDeviceStorage } from '../devicePreferences';
 import { LanguageContext } from './LanguageContext';
 
 interface LanguageProviderProps {
@@ -17,6 +18,27 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   useEffect(() => {
     applyAndSaveLanguage(language);
   }, [language]);
+
+  useEffect(() => {
+    requestPersistentDeviceStorage();
+
+    const syncLanguageFromDevice = () => {
+      const latest = getSavedLanguage();
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = latest;
+      }
+      setLanguageState(prev => (prev === latest ? prev : latest));
+    };
+
+    window.addEventListener('storage', syncLanguageFromDevice);
+    window.addEventListener('pageshow', syncLanguageFromDevice);
+    window.addEventListener('focus', syncLanguageFromDevice);
+    return () => {
+      window.removeEventListener('storage', syncLanguageFromDevice);
+      window.removeEventListener('pageshow', syncLanguageFromDevice);
+      window.removeEventListener('focus', syncLanguageFromDevice);
+    };
+  }, []);
 
   const value = useMemo(
     () => ({

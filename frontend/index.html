@@ -13,12 +13,60 @@
           ocean:    { bg: '#1E3A8A', primary: '#2563EB', stroke: '#93C5FD' },
           anthracite: { bg: '#18181B', primary: '#D97706', stroke: '#FBBF24' }
         };
+        function readCookie(name) {
+          try {
+            var prefix = encodeURIComponent(name) + '=';
+            var parts = (document.cookie || '').split(';');
+            for (var i = 0; i < parts.length; i++) {
+              var item = parts[i].trim();
+              if (item.indexOf(prefix) === 0) {
+                return decodeURIComponent(item.slice(prefix.length));
+              }
+            }
+          } catch (e) {}
+          return null;
+        }
+        function readPref(key, legacyKey) {
+          var keys = legacyKey ? [key, legacyKey] : [key];
+          var i, val;
+          for (i = 0; i < keys.length; i++) {
+            try {
+              val = localStorage.getItem(keys[i]);
+              if (val) return val;
+            } catch (e) {}
+          }
+          for (i = 0; i < keys.length; i++) {
+            val = readCookie(keys[i]);
+            if (val) return val;
+          }
+          for (i = 0; i < keys.length; i++) {
+            try {
+              val = sessionStorage.getItem(keys[i]);
+              if (val) return val;
+            } catch (e) {}
+          }
+          return null;
+        }
+        function syncPref(key, val) {
+          try { localStorage.setItem(key, val); } catch (e) {}
+          try {
+            var secure = window.location && window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = encodeURIComponent(key) + '=' + encodeURIComponent(val) + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+          } catch (e) {}
+        }
+        var saved = readPref('esnafradar_theme_v2', 'esnafradar_theme');
+        var theme = saved && palettes[saved] ? saved : 'midnight';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (saved && palettes[saved]) {
+          syncPref('esnafradar_theme_v2', theme);
+        }
+        var savedLang = readPref('esnafradar_ui_lang');
+        var resolvedLang = savedLang === 'en' ? 'en' : 'tr';
+        document.documentElement.lang = resolvedLang;
+        if (savedLang === 'en' || savedLang === 'tr') {
+          syncPref('esnafradar_ui_lang', resolvedLang);
+        }
         try {
-          var saved = localStorage.getItem('esnafradar_theme_v2');
-          var theme = palettes[saved] ? saved : 'midnight';
-          document.documentElement.setAttribute('data-theme', theme);
-          var savedLang = localStorage.getItem('esnafradar_ui_lang');
-          document.documentElement.lang = savedLang === 'en' ? 'en' : 'tr';
           var p = palettes[theme];
           var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">' +
             '<circle cx="12" cy="12" r="11.5" fill="' + p.bg + '"/>' +
@@ -31,9 +79,7 @@
           if (link) {
             link.setAttribute('href', 'data:image/svg+xml;utf8,' + encodeURIComponent(svg));
           }
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'midnight');
-        }
+        } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

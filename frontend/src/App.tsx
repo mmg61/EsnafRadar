@@ -7,7 +7,7 @@ import {
   saveLead,
   getSavedLeads
 } from './api';
-import { getSavedTheme, applyAndSaveTheme, type ThemeId } from './theme';
+import { getSavedTheme, applyAndSaveTheme, updateFaviconForTheme, type ThemeId } from './theme';
 import type { AuditResult, Merchant } from './types';
 import MapRadar from './components/MapRadar';
 import { SavedLeadsCRM } from './components/SavedLeadsCRM';
@@ -48,6 +48,26 @@ function App() {
   React.useEffect(() => {
     applyAndSaveTheme(currentTheme);
   }, [currentTheme]);
+
+  React.useEffect(() => {
+    const syncThemeFromDevice = () => {
+      const latest = getSavedTheme();
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', latest);
+        updateFaviconForTheme(latest);
+      }
+      setCurrentTheme(prev => (prev === latest ? prev : latest));
+    };
+
+    window.addEventListener('storage', syncThemeFromDevice);
+    window.addEventListener('pageshow', syncThemeFromDevice);
+    window.addEventListener('focus', syncThemeFromDevice);
+    return () => {
+      window.removeEventListener('storage', syncThemeFromDevice);
+      window.removeEventListener('pageshow', syncThemeFromDevice);
+      window.removeEventListener('focus', syncThemeFromDevice);
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isMobileMenuOpen) return;
