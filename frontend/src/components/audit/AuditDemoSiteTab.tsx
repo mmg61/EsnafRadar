@@ -1,7 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, FileDown, Monitor, Smartphone } from 'lucide-react';
-
-const VIRTUAL_MOBILE_WIDTH = 412;
 
 interface AuditDemoSiteTabProps {
   merchantName: string;
@@ -19,55 +17,6 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
   onDownloadHtml
 }) => {
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
-  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
-  );
-  const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
-    width: 0,
-    height: 0
-  });
-  const previewContainerRef = useRef<HTMLDivElement | null>(null);
-  const hasDemoHtml = Boolean(demoSiteHtml);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mediaQuery = window.matchMedia('(max-width: 767px)');
-    const handleChange = (event: MediaQueryListEvent) => {
-      setIsMobileViewport(event.matches);
-    };
-    mediaQuery.addEventListener('change', handleChange);
-    return () => {
-      mediaQuery.removeEventListener('change', handleChange);
-    };
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!isMobileViewport || !hasDemoHtml || isGeneratingDemoSite) return;
-    const el = previewContainerRef.current;
-    if (!el) return;
-
-    const updateSize = () => {
-      const rect = el.getBoundingClientRect();
-      setContainerSize({ width: rect.width, height: rect.height });
-    };
-
-    updateSize();
-
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      setContainerSize({
-        width: entry.contentRect.width,
-        height: entry.contentRect.height
-      });
-    });
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [isMobileViewport, hasDemoHtml, isGeneratingDemoSite]);
 
   // Önizleme alanında tüm bağlantı ve buton tıklamalarını devre dışı bırak ve yatay taşmayı engelle
   const nonInteractivePreviewHtml = demoSiteHtml
@@ -76,13 +25,6 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
         '<style>html, body { overflow-x: hidden !important; -webkit-overflow-scrolling: touch; } *, *::before, *::after { cursor: default !important; user-select: none !important; } a, button, [href], [role="button"] { pointer-events: none !important; }</style></head>'
       )
     : '';
-
-  const shouldScale =
-    isMobileViewport &&
-    containerSize.width > 0 &&
-    containerSize.height > 0 &&
-    containerSize.width < VIRTUAL_MOBILE_WIDTH;
-  const scale = shouldScale ? containerSize.width / VIRTUAL_MOBILE_WIDTH : 1;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5 md:block md:space-y-4">
@@ -148,50 +90,20 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
           Örnek web sitesi hazırlanıyor...
         </div>
       ) : demoSiteHtml ? (
-        isMobileViewport ? (
-          <div
-            ref={previewContainerRef}
-            className="flex-1 min-h-[400px] w-full max-w-[430px] mx-auto relative overflow-hidden rounded-xl border border-[var(--theme-border)] bg-white"
-          >
-            {/* Güvenlik: sandbox="" ile tüm script, form ve üst pencere erişimi tamamen kapatılmıştır */}
-            <iframe
-              title={`${merchantName} Örnek Web Sitesi`}
-              sandbox=""
-              referrerPolicy="no-referrer"
-              srcDoc={nonInteractivePreviewHtml}
-              className={
-                shouldScale
-                  ? 'absolute top-0 left-0 border-0 block bg-white'
-                  : 'w-full h-full border-0 block bg-white'
-              }
-              style={
-                shouldScale
-                  ? {
-                      width: `${VIRTUAL_MOBILE_WIDTH}px`,
-                      height: `${Math.ceil(containerSize.height / scale)}px`,
-                      transform: `scale(${scale})`,
-                      transformOrigin: 'top left'
-                    }
-                  : undefined
-              }
-            />
-          </div>
-        ) : (
-          <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-4 flex justify-center overflow-hidden">
-            {/* Güvenlik: sandbox="" ile tüm script, form ve üst pencere erişimi tamamen kapatılmıştır */}
-            <iframe
-              title={`${merchantName} Örnek Web Sitesi`}
-              sandbox=""
-              referrerPolicy="no-referrer"
-              srcDoc={nonInteractivePreviewHtml}
-              className={`rounded-xl border border-[var(--theme-border)] transition-all duration-200 bg-white ${
-                previewDevice === 'mobile'
-                  ? 'w-[390px] max-w-[390px] h-[600px]'
-                  : 'w-full max-w-none h-[560px]'
-              }`}
-            />
-          </div>
-        )
+        <div className="flex-1 min-h-[400px] w-full max-w-[430px] mx-auto flex flex-col overflow-hidden rounded-xl border border-[var(--theme-border)] bg-white md:flex-none md:min-h-0 md:max-w-none md:flex-row md:justify-center md:bg-[var(--theme-canvas)] md:rounded-2xl md:p-4">
+          {/* Güvenlik: sandbox="" ile tüm script, form ve üst pencere erişimi tamamen kapatılmıştır */}
+          <iframe
+            title={`${merchantName} Örnek Web Sitesi`}
+            sandbox=""
+            referrerPolicy="no-referrer"
+            srcDoc={nonInteractivePreviewHtml}
+            className={`flex-1 w-full min-h-[400px] border-0 block bg-white md:flex-none md:min-h-0 md:rounded-xl md:border md:border-[var(--theme-border)] md:transition-all md:duration-200 ${
+              previewDevice === 'mobile'
+                ? 'md:w-[390px] md:max-w-[390px] md:h-[600px]'
+                : 'md:w-full md:max-w-none md:h-[560px]'
+            }`}
+          />
+        </div>
       ) : (
         <div className="flex-1 flex items-center justify-center md:block bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-12 text-center text-[var(--theme-contrast)]/80 text-sm">
           Örnek site önizlemesi yüklenemedi.
