@@ -7,8 +7,7 @@ import {
   Wand2,
   FileDown,
   FileText,
-  LayoutTemplate,
-  ExternalLink
+  LayoutTemplate
 } from 'lucide-react';
 import {
   getAiStatus,
@@ -212,81 +211,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
     }
   };
 
-  const openDemoHtmlInTab = (html: string) => {
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
   const handleOpenDemoSite = async () => {
     if (hasWebsite) return;
-
-    const isPhoneScreen =
-      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-
-    if (isPhoneScreen) {
-      if (demoSiteHtml) {
-        openDemoHtmlInTab(demoSiteHtml);
-        return;
-      }
-      if (isGeneratingDemoSite || !activeToken) return;
-
-      const pendingTab = window.open('', '_blank');
-      if (pendingTab) {
-        pendingTab.opener = null;
-        try {
-          pendingTab.document.title = `${displayName} — Örnek Web Sitesi`;
-          pendingTab.document.body.style.cssText =
-            'margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#f6f5f2;color:#1c1917;font-size:15px;';
-          pendingTab.document.body.textContent = 'Örnek web sitesi hazırlanıyor...';
-        } catch {
-          // Sekme başlığı/metni güncellenemezse devam et
-        }
-      }
-
-      setIsGeneratingDemoSite(true);
-      try {
-        const res = await generateDemoSite(
-          {
-            merchant_name: displayName,
-            category: merchant?.category_label || merchant?.category || 'Yerel İşletme',
-            phone: effectivePhone,
-            email: effectiveEmail,
-            address: merchant?.address || null,
-            opening_hours: merchant?.opening_hours || null,
-            instagram: socialLinks.instagram || merchant?.instagram || null,
-            latitude: merchant?.latitude || null,
-            longitude: merchant?.longitude || null
-          },
-          activeToken
-        );
-        const html = res.html_content || '';
-        setDemoSiteHtml(html);
-
-        if (!html) {
-          if (pendingTab && !pendingTab.closed) pendingTab.close();
-          setPitchStatusMessage('Örnek site taslağı oluşturulamadı.');
-          return;
-        }
-
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const url = window.URL.createObjectURL(blob);
-        if (pendingTab && !pendingTab.closed) {
-          pendingTab.location.replace(url);
-        } else {
-          setMainTab('demo_site');
-        }
-      } catch (err: unknown) {
-        if (pendingTab && !pendingTab.closed) pendingTab.close();
-        setPitchStatusMessage(
-          (err instanceof Error ? err.message : '') || 'Örnek site taslağı oluşturulamadı.'
-        );
-      } finally {
-        setIsGeneratingDemoSite(false);
-      }
-      return;
-    }
-
     setMainTab('demo_site');
     if (demoSiteHtml || isGeneratingDemoSite || !activeToken) return;
     setIsGeneratingDemoSite(true);
@@ -315,7 +241,9 @@ export const AuditModal: React.FC<AuditModalProps> = ({
 
   const handleOpenDemoInNewTab = () => {
     if (!demoSiteHtml) return;
-    openDemoHtmlInTab(demoSiteHtml);
+    const blob = new Blob([demoSiteHtml], { type: 'text/html;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleDownloadDemoHtml = () => {
@@ -471,17 +399,15 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             <button
               type="button"
               onClick={handleOpenDemoSite}
-              disabled={isGeneratingDemoSite}
-              className={`h-10 sm:h-auto flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer disabled:opacity-60 ${
+              className={`h-10 sm:h-auto flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 mainTab === 'demo_site'
                   ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
                   : 'bg-[var(--theme-surface)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] border border-[var(--theme-border)]'
               }`}
             >
-              <ExternalLink size={13} className="md:hidden shrink-0" />
-              <LayoutTemplate size={15} className="hidden md:block shrink-0" />
-              <span className="md:hidden">{isGeneratingDemoSite ? 'Açılıyor...' : 'Örnek Site'}</span>
-              <span className="hidden md:inline">3. Örnek Site Taslağı</span>
+              <LayoutTemplate size={15} className="hidden sm:block shrink-0" />
+              <span className="sm:hidden">Örnek Site</span>
+              <span className="hidden sm:inline">3. Örnek Site Taslağı</span>
             </button>
           )}
         </div>
