@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { Merchant, SavedLead } from '../../types';
 import { LEAD_STATUS_OPTIONS } from './crmConstants';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { translateAddress, translateCategoryLabel } from '../../i18n/translations';
 
 interface LeadCardProps {
   lead: SavedLead;
@@ -42,6 +44,8 @@ export const LeadCard: React.FC<LeadCardProps> = ({
   onEmailOutreach,
   onInspectMerchant
 }) => {
+  const { language, t } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-US' : 'tr-TR';
   const notesCount = lead.notes?.length || 0;
   const outreachCount = lead.outreach_logs?.length || 0;
   const lastNote = notesCount > 0 && lead.notes ? lead.notes[0] : null;
@@ -61,10 +65,12 @@ export const LeadCard: React.FC<LeadCardProps> = ({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="min-w-0">
             <h3 className="font-bold text-base text-[var(--theme-contrast)] truncate">{lead.merchant.name}</h3>
-            <p className="text-xs text-[var(--theme-contrast)]/80 capitalize">{lead.merchant.category || 'Yerel İşletme'}</p>
+            <p className="text-xs text-[var(--theme-contrast)]/80 capitalize">
+              {translateCategoryLabel(lead.merchant.category, lead.merchant.category_label, language)}
+            </p>
           </div>
           <span className="text-xs font-black px-2 py-0.5 rounded bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] shrink-0">
-            {lead.opportunity_score}/100 Puan
+            {lead.opportunity_score}{t.crm.scoreSuffix}
           </span>
         </div>
 
@@ -83,11 +89,11 @@ export const LeadCard: React.FC<LeadCardProps> = ({
                 <Clock size={12} />
                 <span>
                   {lead.reminder_completed
-                    ? 'Tamamlandı: '
+                    ? t.crm.reminderCompleted
                     : isReminderDue
-                      ? 'Arama Zamanı Geldi: '
-                      : 'Hatırlatıcı: '}
-                  {new Date(lead.reminder_at).toLocaleString('tr-TR', {
+                      ? t.crm.reminderDue
+                      : t.crm.reminderLabel}
+                  {new Date(lead.reminder_at).toLocaleString(dateLocale, {
                     day: '2-digit',
                     month: 'short',
                     hour: '2-digit',
@@ -103,10 +109,10 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleReminderComplete(lead, true)}
-                title="Arandı / Tamamlandı Olarak İşaretle"
+                title={t.crm.markDoneTitle}
                 className="px-2 py-1 rounded bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-bold text-[11px] shrink-0 cursor-pointer"
               >
-                Tamamla
+                {t.crm.completeBtn}
               </button>
             )}
           </div>
@@ -114,15 +120,17 @@ export const LeadCard: React.FC<LeadCardProps> = ({
 
         <div className="space-y-1.5 text-xs text-[var(--theme-contrast)] my-3 bg-[var(--theme-canvas)] p-3 rounded-lg border border-[var(--theme-border)]">
           {lead.merchant.address && (
-            <p className="truncate text-[var(--theme-contrast)]/80">Adres: {lead.merchant.address}</p>
+            <p className="truncate text-[var(--theme-contrast)]/80">
+              {t.crm.addressPrefix} {translateAddress(lead.merchant.address, language)}
+            </p>
           )}
           {lead.merchant.phone ? (
-            <p className="text-[var(--theme-contrast)] font-semibold">Tel: {lead.merchant.phone}</p>
+            <p className="text-[var(--theme-contrast)] font-semibold">{t.crm.phonePrefix} {lead.merchant.phone}</p>
           ) : (
-            <p className="text-[var(--theme-contrast)]/60 italic">Tel: Belirtilmemiş</p>
+            <p className="text-[var(--theme-contrast)]/60 italic">{t.crm.phoneMissing}</p>
           )}
           {lead.merchant.email && (
-            <p className="text-[var(--theme-contrast)] truncate">E-posta: {lead.merchant.email}</p>
+            <p className="text-[var(--theme-contrast)] truncate">{t.crm.emailPrefix} {lead.merchant.email}</p>
           )}
           {lead.merchant.website ? (
             <p className="truncate">
@@ -137,13 +145,13 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               </a>
             </p>
           ) : (
-            <p className="text-rose-400 font-medium">Web sitesi bulunmuyor (Yüksek Fırsat)</p>
+            <p className="text-rose-400 font-medium">{t.crm.noWebsiteOpportunity}</p>
           )}
         </div>
 
         {lastNote && (
           <div className="mb-3 px-3 py-2 rounded-lg bg-[var(--theme-canvas)] border border-[var(--theme-border)] text-xs">
-            <p className="text-[11px] text-[var(--theme-primary)] font-semibold mb-0.5">Son Görüşme Notu:</p>
+            <p className="text-[11px] text-[var(--theme-primary)] font-semibold mb-0.5">{t.crm.lastNoteTitle}</p>
             <p className="text-[var(--theme-contrast)] line-clamp-2">{lastNote.content}</p>
           </div>
         )}
@@ -151,7 +159,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
 
       <div className="pt-3 border-t border-[var(--theme-border)] space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[var(--theme-contrast)]/80">Aşama:</span>
+          <span className="text-xs text-[var(--theme-contrast)]/80">{t.crm.stageLabel}</span>
           <select
             value={lead.status}
             onChange={e => onStatusChange(lead.id, e.target.value)}
@@ -159,7 +167,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
           >
             {LEAD_STATUS_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {language === 'en' ? opt.labelEn : opt.label}
               </option>
             ))}
           </select>
@@ -172,7 +180,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <StickyNote size={12} className="text-[var(--theme-primary)] shrink-0" />
-            <span>Notlar ({notesCount})</span>
+            <span>{t.crm.notesBtn(notesCount)}</span>
           </button>
 
           <button
@@ -181,7 +189,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <Bell size={12} className="text-[var(--theme-primary)] shrink-0" />
-            <span>Hatırlatıcı</span>
+            <span>{t.crm.reminderBtn}</span>
           </button>
 
           <button
@@ -190,7 +198,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
           >
             <History size={12} className="text-blue-400 shrink-0" />
-            <span>İletişim ({outreachCount})</span>
+            <span>{t.crm.outreachBtn(outreachCount)}</span>
           </button>
         </div>
 
@@ -202,7 +210,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               className="flex-1 flex items-center justify-center gap-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold py-2.5 px-3 rounded-lg whitespace-nowrap transition-colors cursor-pointer"
             >
               <MessageSquare size={14} className="shrink-0" />
-              <span>WhatsApp</span>
+              <span>{t.crm.whatsapp}</span>
             </button>
           ) : (
             <button
@@ -210,7 +218,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               className="flex-1 flex items-center justify-center gap-1 bg-[var(--theme-muted)] text-[var(--theme-contrast)]/60 text-xs py-2.5 px-3 rounded-lg whitespace-nowrap cursor-not-allowed"
             >
               <Phone size={13} className="shrink-0" />
-              <span>Tel Yok</span>
+              <span>{t.crm.noPhone}</span>
             </button>
           )}
 
@@ -218,7 +226,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             <button
               type="button"
               onClick={() => onEmailOutreach(lead)}
-              title="E-posta Gönder"
+              title={t.crm.sendEmailTitle}
               className="p-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 rounded-lg transition-colors cursor-pointer shrink-0"
             >
               <Mail size={15} />
@@ -229,11 +237,11 @@ export const LeadCard: React.FC<LeadCardProps> = ({
             <button
               type="button"
               onClick={() => onInspectMerchant(lead.merchant)}
-              title="İşletme İnceleme Raporunu ve Hazır Teklifleri Aç"
+              title={t.crm.inspectTitle}
               className="px-2.5 py-2 bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0"
             >
               <FileSearch size={14} className="shrink-0" />
-              <span>İnceleme</span>
+              <span>{t.crm.inspectBtn}</span>
             </button>
           )}
 
@@ -244,7 +252,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
                 onClick={() => onDelete(lead.id)}
                 className="px-2 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold rounded-lg cursor-pointer"
               >
-                Sil
+                {t.crm.deleteBtn}
               </button>
               <button
                 type="button"
@@ -259,7 +267,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
               type="button"
               onClick={() => onSetConfirmDelete(lead.id)}
               className="p-2 text-[var(--theme-contrast)]/80 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
-              title="Listeden Sil"
+              title={t.crm.deleteTitle}
             >
               <Trash2 size={16} />
             </button>

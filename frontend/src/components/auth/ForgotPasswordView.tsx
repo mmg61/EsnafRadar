@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { PasswordStrengthBox } from './PasswordStrengthBox';
 import { getPasswordScore } from './passwordUtils';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { translateServerMessage } from '../../i18n/translations';
 
 interface ForgotPasswordViewProps {
   forgotStep: 'request' | 'verify';
@@ -65,6 +67,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
   onSubmitNewPassword,
   onBackToLogin
 }) => {
+  const { language, t } = useLanguage();
   const otpRefs = React.useRef<(HTMLInputElement | null)[]>([]);
   const newPasswordScore = getPasswordScore(newPassword);
 
@@ -110,7 +113,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
         otpRefs.current[Math.min(pasted.length, 5)]?.focus();
       }
     } catch {
-      onSetAuthError('Pano erişim izni verilemedi. Kodu doğrudan kutucuklara yapıştırabilirsiniz (Ctrl+V).');
+      onSetAuthError(t.forgot.clipboardDenied);
     }
   };
 
@@ -118,26 +121,24 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
     <div>
       <div className="mb-6">
         <h1 className="text-xl font-bold text-[var(--theme-contrast)] tracking-tight">
-          Şifremi Unuttum
+          {t.forgot.title}
         </h1>
         <p className="text-xs text-[var(--theme-contrast)]/75 mt-1 leading-relaxed">
-          {forgotStep === 'request'
-            ? 'Kayıtlı e-posta adresinize 6 haneli tek kullanımlık doğrulama kodu göndereceğiz.'
-            : 'E-posta adresinize iletilen 6 haneli doğrulama kodunu ve yeni şifrenizi giriniz.'}
+          {forgotStep === 'request' ? t.forgot.requestDesc : t.forgot.verifyDesc}
         </p>
       </div>
 
       {authSuccess && (
         <div className="flex items-start gap-2.5 p-3.5 mb-5 rounded-xl bg-[var(--theme-muted)] border border-[var(--theme-border)] text-[var(--theme-contrast)] text-xs font-medium">
           <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[var(--theme-primary)]" />
-          <span>{authSuccess}</span>
+          <span>{translateServerMessage(authSuccess, language)}</span>
         </div>
       )}
 
       {authError && (
         <div className="flex items-start gap-2.5 p-3.5 mb-5 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-primary)]/45 text-[var(--theme-contrast)] text-xs font-medium">
           <AlertCircle size={16} className="shrink-0 mt-0.5 text-[var(--theme-primary)]" />
-          <span>{authError}</span>
+          <span>{translateServerMessage(authError, language)}</span>
         </div>
       )}
 
@@ -145,14 +146,14 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
         <form onSubmit={onRequestCode} noValidate className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-              Kayıtlı E-posta Adresi <span className="text-rose-500" aria-hidden="true">*</span>
+              {t.forgot.registeredEmail} <span className="text-rose-500" aria-hidden="true">*</span>
             </label>
             <input
               type="email"
               autoComplete="email"
               value={email}
               onChange={e => onEmailChange(e.target.value)}
-              placeholder="ornek@eposta.com"
+              placeholder={t.auth.emailPlaceholder}
               maxLength={100}
               required
               className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
@@ -164,7 +165,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
               <div ref={turnstileContainerRef} />
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-contrast)]/75 mt-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]" />
-                <span>Cloudflare Turnstile ile korunuyor</span>
+                <span>{t.auth.turnstileBadge}</span>
               </div>
             </div>
           )}
@@ -175,10 +176,10 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
             className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 rounded-xl text-sm border border-[var(--theme-border)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isForgotLoading
-              ? 'Doğrulama Kodu Gönderiliyor...'
+              ? t.forgot.sendingCode
               : cooldown > 0
-                ? `Yeni Kod İçin Bekleyin (${cooldown}s)`
-                : 'Doğrulama Kodu Gönder'}
+                ? t.forgot.waitForCode(cooldown)
+                : t.forgot.sendCode}
           </button>
         </form>
       ) : (
@@ -186,7 +187,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-semibold text-[var(--theme-contrast)]">
-                6 Haneli Doğrulama Kodu <span className="text-rose-500" aria-hidden="true">*</span>
+                {t.forgot.codeLabel} <span className="text-rose-500" aria-hidden="true">*</span>
               </label>
               <button
                 type="button"
@@ -194,7 +195,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--theme-canvas)] border border-[var(--theme-border)] text-[11px] font-semibold text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] transition-colors cursor-pointer"
               >
                 <ClipboardPaste size={12} />
-                <span>Panodan Yapıştır</span>
+                <span>{t.forgot.pasteFromClipboard}</span>
               </button>
             </div>
 
@@ -216,13 +217,13 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
               ))}
             </div>
             <p className="text-[11px] text-[var(--theme-contrast)]/75 mt-1.5">
-              Doğrulama kodu 15 dakika boyunca geçerlidir.
+              {t.forgot.codeValidity}
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-              Yeni Şifre <span className="text-rose-500" aria-hidden="true">*</span>
+              {t.forgot.newPassword} <span className="text-rose-500" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <input
@@ -232,7 +233,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 onChange={e => onNewPasswordChange(e.target.value)}
                 onKeyUp={onKeyCapsLock}
                 onKeyDown={onKeyCapsLock}
-                placeholder="Yeni şifrenizi giriniz"
+                placeholder={t.forgot.newPasswordPlaceholder}
                 maxLength={64}
                 required
                 className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-4 py-2.5 pr-10 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
@@ -241,7 +242,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 type="button"
                 onClick={onToggleShowNewPassword}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-contrast)] hover:text-[var(--theme-primary)] cursor-pointer"
-                aria-label={showNewPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                aria-label={showNewPassword ? t.auth.hidePassword : t.auth.showPassword}
               >
                 {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -250,7 +251,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
             {isCapsLockOn && (
               <div className="flex items-center gap-1.5 mt-1.5 text-xs text-amber-500 font-medium">
                 <AlertCircle size={13} className="shrink-0" />
-                <span>Büyük harf kilidi (Caps Lock) açık</span>
+                <span>{t.auth.capsLockOn}</span>
               </div>
             )}
 
@@ -259,7 +260,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-              Yeni Şifre (Tekrar) <span className="text-rose-500" aria-hidden="true">*</span>
+              {t.forgot.confirmNewPassword} <span className="text-rose-500" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <input
@@ -269,7 +270,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 onChange={e => onConfirmNewPasswordChange(e.target.value)}
                 onKeyUp={onKeyCapsLock}
                 onKeyDown={onKeyCapsLock}
-                placeholder="Yeni şifrenizi tekrar giriniz"
+                placeholder={t.forgot.confirmNewPasswordPlaceholder}
                 maxLength={64}
                 required
                 className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-4 py-2.5 pr-10 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
@@ -278,14 +279,14 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 type="button"
                 onClick={onToggleShowConfirmNewPassword}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-contrast)] hover:text-[var(--theme-primary)] cursor-pointer"
-                aria-label={showConfirmNewPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                aria-label={showConfirmNewPassword ? t.auth.hidePassword : t.auth.showPassword}
               >
                 {showConfirmNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {confirmNewPassword.length > 0 && newPassword !== confirmNewPassword && (
               <p className="text-[11px] text-rose-500 font-medium mt-1">
-                Şifreler birbiriyle eşleşmiyor.
+                {t.auth.passwordsMismatch}
               </p>
             )}
           </div>
@@ -295,13 +296,15 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
             disabled={isForgotLoading || newPasswordScore < 4 || newPassword !== confirmNewPassword}
             className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 rounded-xl text-sm border border-[var(--theme-border)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isForgotLoading ? 'Şifre Güncelleniyor...' : 'Yeni Şifreyi Kaydet'}
+            {isForgotLoading ? t.forgot.updatingPassword : t.forgot.saveNewPassword}
           </button>
 
           <div className="text-center pt-1">
             {cooldown > 0 ? (
               <p className="text-xs text-[var(--theme-contrast)]/75">
-                Yeni kod talep etmek için <span className="text-[var(--theme-contrast)] font-bold">{cooldown}s</span> bekleyiniz.
+                {t.forgot.waitToResendPre}
+                <span className="text-[var(--theme-contrast)] font-bold">{cooldown}s</span>
+                {t.forgot.waitToResendPost}
               </p>
             ) : (
               <button
@@ -309,7 +312,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
                 onClick={() => onRequestCode()}
                 className="text-xs font-semibold text-[var(--theme-primary)] hover:underline cursor-pointer"
               >
-                Doğrulama kodunu tekrar gönder
+                {t.forgot.resendCode}
               </button>
             )}
           </div>
@@ -323,7 +326,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-contrast)] hover:text-[var(--theme-primary)] transition-colors cursor-pointer"
         >
           <ArrowLeft size={15} />
-          <span>Giriş Ekranına Dön</span>
+          <span>{t.forgot.backToLogin}</span>
         </button>
       </div>
     </div>

@@ -3,7 +3,9 @@ export type ThemeId = 'midnight' | 'forest' | 'ocean' | 'anthracite';
 export interface ThemeOption {
   id: ThemeId;
   label: string;
+  labelEn: string;
   badge: string;
+  badgeEn: string;
   description: string;
   contrastRatio: string;
   colorProfile: string;
@@ -26,7 +28,9 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'midnight',
     label: 'Gece Radarı',
+    labelEn: 'Midnight Radar',
     badge: 'Varsayılan Ana Tema',
+    badgeEn: 'Default Theme',
     description: 'Uzun süreli saha ve harita taramalarında göz yorgunluğunu azaltan yüksek kontrastlı koyu lacivert ve zümrüt yeşili komuta merkezi teması.',
     contrastRatio: '15.4:1 (AAA)',
     colorProfile: 'Dark Slate / Emerald sRGB',
@@ -45,7 +49,9 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'forest',
     label: 'Doğal Orman',
+    labelEn: 'Natural Forest',
     badge: 'Kurumsal Açık',
+    badgeEn: 'Warm Light',
     description: 'Sıcak krem zemin üzerinde adaçayı ve çam yeşili tonlarıyla kağıt dokusu hissi veren, gündüz kullanımına uygun kurumsal tema.',
     contrastRatio: '12.1:1 (AAA)',
     colorProfile: 'Warm Ivory / Sage Green',
@@ -64,7 +70,9 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'ocean',
     label: 'Kurumsal Okyanus',
+    labelEn: 'Corporate Ocean',
     badge: 'Yüksek Aydınlık',
+    badgeEn: 'Bright Daylight',
     description: 'Ferah beyaz ve buz mavisi yüzeyler üzerinde derin okyanus mavisi eylem butonları sunan modern finans ve analiz paneli teması.',
     contrastRatio: '16.2:1 (AAA)',
     colorProfile: 'Pure Daylight / Royal Blue',
@@ -83,7 +91,9 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'anthracite',
     label: 'Antrasit & Kehribar',
+    labelEn: 'Anthracite & Amber',
     badge: 'Koyu Endüstriyel',
+    badgeEn: 'Matte Dark',
     description: 'Mat karbon siyahı yüzeyler ile sıcak kehribar turuncusu vurguları birleştiren, OLED ekranlar için optimize edilmiş koyu tema.',
     contrastRatio: '14.8:1 (AAA)',
     colorProfile: 'Carbon Matte / Amber Gold',

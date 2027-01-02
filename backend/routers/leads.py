@@ -3,7 +3,7 @@ import io
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from typing import List, Any
+from typing import List, Any, Literal
 
 import database, models, schemas, auth
 from crypto_utils import utcnow
@@ -16,6 +16,14 @@ STATUS_LABELS_TR = {
     "interested": "İlgileniyor",
     "converted": "Satış Yapıldı",
     "rejected": "Reddedildi"
+}
+
+STATUS_LABELS_EN = {
+    "new": "New",
+    "contacted": "Contacted",
+    "interested": "Interested",
+    "converted": "Closed Won",
+    "rejected": "Closed Lost"
 }
 
 
@@ -138,36 +146,60 @@ def get_saved_leads(
 
 @router.get("/export/csv")
 def export_saved_leads_csv(
+    lang: Literal["tr", "en"] = Query("tr"),
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
     """
     Kayıtlı tüm müşteri adaylarını CSV Injection korumalı ve Excel uyumlu UTF-8 BOM CSV formatında dışa aktarır.
     """
+    from services.pitch_generator import translate_category_to_en
+
     leads = db.query(models.SavedLead).filter(
         models.SavedLead.user_id == current_user.id
     ).order_by(models.SavedLead.saved_at.desc()).all()
+
+    is_en = lang == "en"
+    status_map = STATUS_LABELS_EN if is_en else STATUS_LABELS_TR
 
     output = io.StringIO()
     output.write("\ufeff")
     writer = csv.writer(output, delimiter=";")
 
-    writer.writerow([
-        "İşletme Adı",
-        "Sektör",
-        "Satış Aşaması",
-        "Fırsat Puanı",
-        "Telefon",
-        "E-posta",
-        "Web Sitesi",
-        "Adres",
-        "Hatırlatıcı Tarihi",
-        "Hatırlatıcı Notu",
-        "Not Sayısı",
-        "Son Not",
-        "İletişim Sayısı",
-        "Kaydedilme Tarihi"
-    ])
+    if is_en:
+        writer.writerow([
+            "Business Name",
+            "Industry",
+            "Stage",
+            "Opportunity Score",
+            "Phone",
+            "Email",
+            "Website",
+            "Address",
+            "Reminder Date",
+            "Reminder Note",
+            "Notes Count",
+            "Latest Note",
+            "Outreach Count",
+            "Saved At"
+        ])
+    else:
+        writer.writerow([
+            "İşletme Adı",
+            "Sektör",
+            "Satış Aşaması",
+            "Fırsat Puanı",
+            "Telefon",
+            "E-posta",
+            "Web Sitesi",
+            "Adres",
+            "Hatırlatıcı Tarihi",
+            "Hatırlatıcı Notu",
+            "Not Sayısı",
+            "Son Not",
+            "İletişim Sayısı",
+            "Kaydedilme Tarihi"
+        ])
 
     for lead in leads:
         m = lead.merchant
@@ -177,10 +209,12 @@ def export_saved_leads_csv(
         saved_date = lead.saved_at.strftime("%Y-%m-%d %H:%M") if lead.saved_at else ""
         reminder_date = lead.reminder_at.strftime("%Y-%m-%d %H:%M") if lead.reminder_at else ""
         reminder_note = lead.reminder_note or ""
+        raw_cat = (m.category or ("General" if is_en else "Genel")) if m else ""
+        cat_out = translate_category_to_en(raw_cat) if (is_en and raw_cat) else raw_cat
         writer.writerow([
             _sanitize_csv_cell(m.name if m else ""),
-            _sanitize_csv_cell((m.category or "Genel") if m else ""),
-            _sanitize_csv_cell(STATUS_LABELS_TR.get(lead.status, lead.status)),
+            _sanitize_csv_cell(cat_out),
+            _sanitize_csv_cell(status_map.get(lead.status, lead.status)),
             lead.opportunity_score,
             _sanitize_csv_cell((m.phone or "") if m else ""),
             _sanitize_csv_cell((m.email or "") if m else ""),
@@ -195,7 +229,8 @@ def export_saved_leads_csv(
         ])
 
     output.seek(0)
-    filename = f"esnafradar_musteriler_{utcnow().strftime('%Y%m%d')}.csv"
+    prefix = "esnafradar_leads" if is_en else "esnafradar_musteriler"
+    filename = f"{prefix}_{utcnow().strftime('%Y%m%d')}.csv"
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv; charset=utf-8",

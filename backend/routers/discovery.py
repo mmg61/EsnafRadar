@@ -43,6 +43,7 @@ async def audit_merchant(
         and existing_merchant.audit_data
         and isinstance(existing_merchant.audit_data, dict)
         and existing_merchant.audit_data.get("audit_schema_v") == 3
+        and existing_merchant.audit_data.get("audit_lang", "tr") == request.lang
         and "sales_pitch_whatsapp" in existing_merchant.audit_data
         and "cms_platform" in existing_merchant.audit_data
         and "recommended_package" in existing_merchant.audit_data
@@ -66,6 +67,7 @@ async def audit_merchant(
         sender_name=user_sender,
         agency_name=user_agency,
         phone=request.phone,
+        lang=request.lang,
     )
 
     if existing_merchant:
@@ -139,6 +141,7 @@ async def generate_custom_pitch(
         audit_context=request.audit_context if isinstance(request.audit_context, dict) else {},
         gemini_api_key=request.gemini_api_key,
         user_gemini_key=plain_user_key,
+        lang=request.lang,
     )
 
     if request.osm_id:
@@ -169,11 +172,12 @@ def export_audit_pdf(
     from services.pdf_report import generate_audit_pdf_bytes
 
     pdf_bytes = generate_audit_pdf_bytes(request.model_dump())
+    pdf_filename = "business_audit_report.pdf" if request.lang == "en" else "isletme_inceleme_raporu.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": "attachment; filename=isletme_inceleme_raporu.pdf"
+            "Content-Disposition": f"attachment; filename={pdf_filename}"
         }
     )
 

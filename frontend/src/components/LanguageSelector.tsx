@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
+import { TRANSLATIONS, type UiLanguage } from '../i18n/translations';
 
-export type UiLanguage = 'tr' | 'en';
+export type { UiLanguage };
 
 interface LanguageOption {
   id: UiLanguage;
@@ -30,6 +31,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   const current =
     LANGUAGE_OPTIONS.find(opt => opt.id === language) || LANGUAGE_OPTIONS[0];
+  const labels = TRANSLATIONS[language].langSelector;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,7 +59,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           onClick={() => setIsOpen(prev => !prev)}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          aria-label="Dil seçimi"
+          aria-label={labels.ariaLabel}
           className={`flex items-center h-8 gap-1.5 lg:px-2.5 xl:px-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             isOpen
               ? 'bg-[var(--theme-surface)] text-[var(--theme-contrast)]'
@@ -80,7 +82,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           onClick={() => setIsOpen(prev => !prev)}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          aria-label="Dil seçimi"
+          aria-label={labels.ariaLabel}
           className="flex items-center h-9 gap-2 px-3 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)]/60 border border-[var(--theme-border)] text-xs font-semibold text-[var(--theme-contrast)] shadow-sm transition-colors cursor-pointer"
         >
           <Globe size={14} className="text-[var(--theme-primary)] shrink-0" />
@@ -100,7 +102,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       {isOpen && (
         <div
           role="listbox"
-          aria-label="Diller"
+          aria-label={labels.listLabel}
           className="absolute right-0 top-[calc(100%+8px)] w-44 bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-xl p-1.5 shadow-xl z-[70] space-y-1"
         >
           {LANGUAGE_OPTIONS.map(opt => {

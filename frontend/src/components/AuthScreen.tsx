@@ -14,6 +14,8 @@ import { PasswordStrengthBox } from './auth/PasswordStrengthBox';
 import { getPasswordScore } from './auth/passwordUtils';
 import { ForgotPasswordView } from './auth/ForgotPasswordView';
 import { LanguageSelector, type UiLanguage } from './LanguageSelector';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateServerMessage } from '../i18n/translations';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,6 +38,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   language,
   onLanguageChange,
 }) => {
+  const { t } = useLanguage();
   const [email, setEmail] = useState<string>(() => localStorage.getItem('remember_email') || '');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -185,28 +188,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
     if (isLogin) {
       if (!emailNormalized || !password.trim()) {
-        setAuthError('Lütfen e-posta ve şifre alanlarını eksiksiz doldurunuz.');
+        setAuthError(t.auth.errLoginRequired);
         return;
       }
       if (!EMAIL_REGEX.test(emailNormalized)) {
-        setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
+        setAuthError(t.auth.errInvalidEmail);
         return;
       }
     } else {
       if (!emailNormalized || !firstName.trim() || !lastName.trim() || !password.trim() || !confirmPassword.trim()) {
-        setAuthError('Lütfen zorunlu (*) alanları eksiksiz doldurunuz.');
+        setAuthError(t.auth.errSignupRequired);
         return;
       }
       if (!EMAIL_REGEX.test(emailNormalized)) {
-        setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
+        setAuthError(t.auth.errInvalidEmail);
         return;
       }
       if (passwordScore < 4) {
-        setAuthError('Lütfen tüm şifre güvenlik kurallarını sağlayınız.');
+        setAuthError(t.auth.errPasswordRules);
         return;
       }
       if (password !== confirmPassword) {
-        setAuthError('Girilen şifreler birbiriyle eşleşmiyor.');
+        setAuthError(t.auth.errPasswordMismatch);
         return;
       }
     }
@@ -238,7 +241,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setAuthError(
         localizeAuthAndApiError(
           rawMessage,
-          isLogin ? 'E-posta veya şifre hatalı.' : 'Kayıt işlemi sırasında bir hata oluştu.'
+          isLogin ? t.auth.errLoginFallback : t.auth.errSignupFallback,
+          language
         )
       );
     } finally {
@@ -253,22 +257,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setAuthSuccess(null);
     const emailNormalized = email.trim().toLowerCase();
     if (!emailNormalized) {
-      setAuthError('Lütfen kayıtlı e-posta adresinizi giriniz.');
+      setAuthError(t.auth.errForgotEmailRequired);
       return;
     }
     if (!EMAIL_REGEX.test(emailNormalized)) {
-      setAuthError('Lütfen geçerli bir e-posta adresi giriniz (Örn: ad@ornek.com).');
+      setAuthError(t.auth.errInvalidEmail);
       return;
     }
     setIsForgotLoading(true);
     try {
       const data = await forgotPassword(emailNormalized, turnstileToken || undefined);
       setForgotStep('verify');
-      setAuthSuccess(data.message || 'Doğrulama kodu e-posta adresinize gönderildi.');
+      setAuthSuccess(data.message || t.auth.forgotCodeSentFallback);
       setCooldown(data.cooldown_seconds || 60);
     } catch (err: unknown) {
       resetTurnstile();
-      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'İşlem sırasında bir hata oluştu.'));
+      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, t.auth.errForgotFallback, language));
     } finally {
       setIsForgotLoading(false);
     }
@@ -280,25 +284,25 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setAuthError(null);
     setAuthSuccess(null);
     if (!resetCode.trim() || resetCode.trim().length < 6) {
-      setAuthError('Lütfen 6 haneli doğrulama kodunu eksiksiz giriniz.');
+      setAuthError(t.auth.errOtpIncomplete);
       return;
     }
     if (!newPassword.trim() || !confirmNewPassword.trim()) {
-      setAuthError('Lütfen yeni şifrenizi ve şifre tekrarını giriniz.');
+      setAuthError(t.auth.errNewPassRequired);
       return;
     }
     if (newPasswordScore < 4) {
-      setAuthError('Lütfen tüm şifre güvenlik kurallarını sağlayınız.');
+      setAuthError(t.auth.errPasswordRules);
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setAuthError('Yeni şifreler birbiriyle eşleşmiyor.');
+      setAuthError(t.auth.errNewPassMismatch);
       return;
     }
     setIsForgotLoading(true);
     try {
       const data = await resetPassword(email.trim().toLowerCase(), resetCode.trim(), newPassword);
-      setAuthSuccess(data.message || 'Şifreniz başarıyla güncellendi!');
+      setAuthSuccess(data.message || t.auth.resetSuccessFallback);
       setTimeout(() => {
         setIsForgotPassword(false);
         setForgotStep('request');
@@ -308,10 +312,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         setIsLogin(true);
         setPassword('');
         setConfirmPassword('');
-        setAuthSuccess('Şifreniz başarıyla güncellendi! Yeni şifrenizle giriş yapabilirsiniz.');
+        setAuthSuccess(t.auth.resetSuccessLogin);
       }, 1500);
     } catch (err: unknown) {
-      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, 'Şifre güncellenemedi.'));
+      setAuthError(localizeAuthAndApiError(err instanceof Error ? err.message : null, t.auth.errResetFallback, language));
     } finally {
       setIsForgotLoading(false);
     }
@@ -412,7 +416,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                     }`}
                   >
-                    Giriş Yap
+                    {t.auth.tabSignIn}
                   </button>
                   <button
                     type="button"
@@ -434,32 +438,30 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         : 'text-[var(--theme-contrast)] hover:bg-[var(--theme-surface)]'
                     }`}
                   >
-                    Yeni Hesap Oluştur
+                    {t.auth.tabCreateAccount}
                   </button>
                 </div>
 
                 <div className="mb-5">
                   <h1 className="text-xl font-bold text-[var(--theme-contrast)] tracking-tight">
-                    {isLogin ? "EsnafRadar'a Hoş Geldiniz" : 'Yeni Hesap Oluşturun'}
+                    {isLogin ? t.auth.welcomeTitle : t.auth.createTitle}
                   </h1>
                   <p className="text-xs text-[var(--theme-contrast)]/75 mt-1">
-                    {isLogin
-                      ? 'Keşif motoru ve müşteri yönetim paneline erişmek için bilgilerinizi giriniz.'
-                      : 'Platformu kullanmaya başlamak için aşağıdaki bilgileri doldurunuz.'}
+                    {isLogin ? t.auth.welcomeSub : t.auth.createSub}
                   </p>
                 </div>
 
                 {authSuccess && (
                   <div className="flex items-start gap-2.5 p-3.5 mb-5 rounded-xl bg-[var(--theme-muted)] border border-[var(--theme-border)] text-[var(--theme-contrast)] text-xs font-medium">
                     <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[var(--theme-primary)]" />
-                    <span>{authSuccess}</span>
+                    <span>{translateServerMessage(authSuccess, language)}</span>
                   </div>
                 )}
 
                 {authError && (
                   <div className="flex items-start gap-2.5 p-3.5 mb-5 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-primary)]/45 text-[var(--theme-contrast)] text-xs font-medium">
                     <AlertCircle size={16} className="shrink-0 mt-0.5 text-[var(--theme-primary)]" />
-                    <span>{authError}</span>
+                    <span>{translateServerMessage(authError, language)}</span>
                   </div>
                 )}
 
@@ -469,28 +471,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                            Ad <span className="text-rose-500" aria-hidden="true">*</span>
+                            {t.auth.firstName} <span className="text-rose-500" aria-hidden="true">*</span>
                           </label>
                           <input
                             type="text"
                             autoComplete="given-name"
                             value={firstName}
                             onChange={e => { setFirstName(e.target.value); if (authError) setAuthError(null); }}
-                            placeholder="Adınız"
+                            placeholder={t.auth.firstNamePlaceholder}
                             maxLength={50}
                             className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                           />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                            Soyad <span className="text-rose-500" aria-hidden="true">*</span>
+                            {t.auth.lastName} <span className="text-rose-500" aria-hidden="true">*</span>
                           </label>
                           <input
                             type="text"
                             autoComplete="family-name"
                             value={lastName}
                             onChange={e => { setLastName(e.target.value); if (authError) setAuthError(null); }}
-                            placeholder="Soyadınız"
+                            placeholder={t.auth.lastNamePlaceholder}
                             maxLength={50}
                             className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                           />
@@ -499,14 +501,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                       <div>
                         <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                          Firma veya Ekip Adı
+                          {t.auth.companyName}
                         </label>
                         <input
                           type="text"
                           autoComplete="organization"
                           value={companyName}
                           onChange={e => { setCompanyName(e.target.value); if (authError) setAuthError(null); }}
-                          placeholder="Örn: Nova Dijital / Ahmet Yılmaz Web Ekibi"
+                          placeholder={t.auth.companyPlaceholder}
                           maxLength={100}
                           className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                         />
@@ -516,14 +518,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                      E-posta Adresi <span className="text-rose-500" aria-hidden="true">*</span>
+                      {t.auth.email} <span className="text-rose-500" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="email"
                       autoComplete="email"
                       value={email}
                       onChange={e => { setEmail(e.target.value); if (authError) setAuthError(null); }}
-                      placeholder="ornek@eposta.com"
+                      placeholder={t.auth.emailPlaceholder}
                       maxLength={100}
                       className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                     />
@@ -532,7 +534,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="block text-xs font-semibold text-[var(--theme-contrast)]">
-                        Şifre <span className="text-rose-500" aria-hidden="true">*</span>
+                        {t.auth.password} <span className="text-rose-500" aria-hidden="true">*</span>
                       </label>
                       {isLogin && (
                         <button
@@ -545,7 +547,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           }}
                           className="text-xs font-semibold text-[var(--theme-primary)] hover:underline cursor-pointer"
                         >
-                          Şifremi unuttum?
+                          {t.auth.forgotLink}
                         </button>
                       )}
                     </div>
@@ -557,7 +559,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         onChange={e => { setPassword(e.target.value); if (authError) setAuthError(null); }}
                         onKeyUp={handleKeyCapsLock}
                         onKeyDown={handleKeyCapsLock}
-                        placeholder="Şifrenizi giriniz"
+                        placeholder={t.auth.passwordPlaceholder}
                         maxLength={64}
                         className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 pr-10 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                       />
@@ -565,7 +567,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-contrast)] hover:text-[var(--theme-primary)] cursor-pointer"
-                        aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                        aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -574,7 +576,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     {isCapsLockOn && (
                       <div className="flex items-center gap-1.5 mt-1.5 text-xs text-amber-500 font-medium">
                         <AlertCircle size={13} className="shrink-0" />
-                        <span>Büyük harf kilidi (Caps Lock) açık</span>
+                        <span>{t.auth.capsLockOn}</span>
                       </div>
                     )}
 
@@ -584,7 +586,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   {!isLogin && (
                     <div>
                       <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                        Şifre (Tekrar) <span className="text-rose-500" aria-hidden="true">*</span>
+                        {t.auth.confirmPassword} <span className="text-rose-500" aria-hidden="true">*</span>
                       </label>
                       <div className="relative">
                         <input
@@ -594,7 +596,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           onChange={e => { setConfirmPassword(e.target.value); if (authError) setAuthError(null); }}
                           onKeyUp={handleKeyCapsLock}
                           onKeyDown={handleKeyCapsLock}
-                          placeholder="Şifrenizi tekrar giriniz"
+                          placeholder={t.auth.confirmPasswordPlaceholder}
                           maxLength={64}
                           className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 pr-10 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/45 focus:outline-none focus:border-[var(--theme-primary)]"
                         />
@@ -602,14 +604,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--theme-contrast)] hover:text-[var(--theme-primary)] cursor-pointer"
-                          aria-label={showConfirmPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                          aria-label={showConfirmPassword ? t.auth.hidePassword : t.auth.showPassword}
                         >
                           {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </div>
                       {confirmPassword.length > 0 && password !== confirmPassword && (
                         <p className="text-[11px] text-rose-500 font-medium mt-1">
-                          Şifreler birbiriyle eşleşmiyor.
+                          {t.auth.passwordsMismatch}
                         </p>
                       )}
                     </div>
@@ -624,7 +626,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           onChange={e => setRememberMe(e.target.checked)}
                           className="accent-[var(--theme-primary)] rounded cursor-pointer"
                         />
-                        <span>E-posta adresimi bu cihazda hatırla</span>
+                        <span>{t.auth.rememberMe}</span>
                       </label>
                     </div>
                   )}
@@ -634,7 +636,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div ref={turnstileContainerRef} />
                       <div className="flex items-center gap-1.5 text-[11px] text-[var(--theme-contrast)]/75 mt-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary)]" />
-                        <span>Cloudflare Turnstile ile korunuyor</span>
+                        <span>{t.auth.turnstileBadge}</span>
                       </div>
                     </div>
                   )}
@@ -645,8 +647,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     className="w-full bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 rounded-xl text-sm border border-[var(--theme-border)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isAuthLoading
-                      ? (isLogin ? 'Giriş Yapılıyor...' : 'Kayıt Oluşturuluyor...')
-                      : (isLogin ? 'Giriş Yap' : 'Hesap Oluştur')}
+                      ? (isLogin ? t.auth.signingIn : t.auth.creatingAccount)
+                      : (isLogin ? t.auth.submitSignIn : t.auth.submitCreate)}
                   </button>
                 </form>
               </div>
@@ -657,7 +659,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <button
           type="button"
           onClick={handleScrollToMission}
-          aria-label="Platform açıklamasına kaydır"
+          aria-label={t.auth.scrollToMissionAria}
           aria-hidden={visibleScrollBtn !== 'down'}
           tabIndex={visibleScrollBtn === 'down' ? 0 : -1}
           className={`lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-surface)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${

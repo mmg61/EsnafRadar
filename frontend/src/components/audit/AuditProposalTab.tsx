@@ -9,6 +9,7 @@ import {
   ChevronUp,
   UserCheck
 } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface AuditProposalTabProps {
   tone: string;
@@ -55,6 +56,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
   copied,
   onCopyPitch
 }) => {
+  const { t } = useLanguage();
   const [showMessageSettings, setShowMessageSettings] = useState(false);
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
 
@@ -64,7 +66,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
       <div className="bg-[var(--theme-canvas)] p-4 sm:p-6 rounded-2xl border border-[var(--theme-border)] space-y-4">
         <div>
           <label className="block text-xs font-semibold text-[var(--theme-contrast)]/80 mb-2">
-            Hazır Teklif Mesajı (Üzerinde değişiklik yapabilirsiniz)
+            {t.audit.proposalLabel}
           </label>
 
           <textarea
@@ -83,7 +85,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
             className="w-full sm:w-auto h-11 sm:h-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-xs font-semibold text-[var(--theme-contrast)] border border-[var(--theme-border)] whitespace-nowrap transition-colors cursor-pointer"
           >
             <SlidersHorizontal size={14} className="text-[var(--theme-primary)] shrink-0" />
-            <span>Mesaj Ayarları</span>
+            <span>{t.audit.messageSettings}</span>
             {showMessageSettings ? <ChevronUp size={14} className="shrink-0" /> : <ChevronDown size={14} className="shrink-0" />}
           </button>
 
@@ -93,7 +95,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
             className="w-full sm:w-auto h-11 sm:h-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
           >
             {copied ? <Check size={15} className="shrink-0" /> : <Copy size={15} className="shrink-0" />}
-            <span>{copied ? 'Kopyalandı' : 'Metni Kopyala'}</span>
+            <span>{copied ? t.audit.copied : t.audit.copyMessage}</span>
           </button>
         </div>
       </div>
@@ -103,7 +105,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
         <div className="bg-[var(--theme-canvas)] p-4 sm:p-6 rounded-2xl border border-[var(--theme-border)] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--theme-border)]">
             <span className="text-sm font-bold text-[var(--theme-contrast)]">
-              Mesaj Ayarları
+              {t.audit.messageSettings}
             </span>
             <button
               type="button"
@@ -111,7 +113,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-xs font-medium text-[var(--theme-contrast)] border border-[var(--theme-border)] cursor-pointer"
             >
               <KeyRound size={13} />
-              <span>{aiConfigured ? 'Gemini Ayarlı' : 'Gemini Anahtarı'}</span>
+              <span>{aiConfigured ? t.audit.geminiConfigured : t.audit.geminiKey}</span>
               {showApiKeyModal ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
             </button>
           </div>
@@ -125,14 +127,14 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
               className="p-4 bg-[var(--theme-surface)] rounded-xl border border-[var(--theme-border)] space-y-2.5 text-xs"
             >
               <div className="font-semibold text-[var(--theme-contrast)]">
-                Google Gemini API Anahtarı
+                {t.audit.geminiKeyHeading}
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="password"
                   value={apiKeyInput}
                   onChange={e => onApiKeyInputChange(e.target.value)}
-                  placeholder="Google Gemini anahtarınızı yapıştırın (AIzaSy...)"
+                  placeholder={t.audit.geminiKeyPlaceholder}
                   className="flex-1 bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-sm text-[var(--theme-contrast)] focus:outline-none focus:border-[var(--theme-primary)]"
                 />
                 <button
@@ -140,7 +142,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
                   disabled={isSavingApiKey}
                   className="h-11 sm:h-auto px-5 py-2.5 sm:py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  {isSavingApiKey ? 'Kaydediliyor...' : 'Kaydet'}
+                  {isSavingApiKey ? t.audit.saving : t.audit.save}
                 </button>
               </div>
             </form>
@@ -151,11 +153,11 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[var(--theme-contrast)] flex items-center gap-1.5">
                 <UserCheck size={14} className="text-[var(--theme-primary)]" />
-                <span>Gönderen Bilgileri</span>
+                <span>{t.audit.senderDetails}</span>
               </span>
               {senderEmail && (
                 <span className="text-[11px] text-[var(--theme-contrast)]/65">
-                  Hesap: {senderEmail}
+                  {t.audit.accountPrefix} {senderEmail}
                 </span>
               )}
             </div>
@@ -163,25 +165,25 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs text-[var(--theme-contrast)]/80 mb-1">
-                  Adınız Soyadınız
+                  {t.audit.senderName}
                 </label>
                 <input
                   type="text"
                   value={senderName}
                   onChange={e => onSenderNameChange(e.target.value)}
-                  placeholder="Adınız Soyadınız"
+                  placeholder={t.audit.senderName}
                   className="w-full bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-sm text-[var(--theme-contrast)] focus:outline-none focus:border-[var(--theme-primary)]"
                 />
               </div>
               <div>
                 <label className="block text-xs text-[var(--theme-contrast)]/80 mb-1">
-                  Firma veya Ekip Adınız
+                  {t.audit.senderCompany}
                 </label>
                 <input
                   type="text"
                   value={agencyName}
                   onChange={e => onAgencyNameChange(e.target.value)}
-                  placeholder="Firma veya Ekip Adınız"
+                  placeholder={t.audit.senderCompany}
                   className="w-full bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2 text-sm text-[var(--theme-contrast)] focus:outline-none focus:border-[var(--theme-primary)]"
                 />
               </div>
@@ -192,34 +194,34 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--theme-border)]">
             <div>
               <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                Konuşma Dili
+                {t.audit.toneLabel}
               </label>
               <select
                 value={tone}
                 onChange={e => onToneChange(e.target.value)}
                 className="w-full bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] focus:outline-none cursor-pointer"
               >
-                <option value="kurumsal">Kurumsal ve Saygılı</option>
-                <option value="samimi">Samimi ve Esnaf Dostu</option>
-                <option value="ikna_edici">İkna Edici ve Kazanç Odaklı</option>
-                <option value="kisa_net">Kısa ve Doğrudan Sonuç Odaklı</option>
+                <option value="kurumsal">{t.audit.toneProfessional}</option>
+                <option value="samimi">{t.audit.toneFriendly}</option>
+                <option value="ikna_edici">{t.audit.tonePersuasive}</option>
+                <option value="kisa_net">{t.audit.toneConcise}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                Önerilecek Hizmet
+                {t.audit.focusLabel}
               </label>
               <select
                 value={focusService}
                 onChange={e => onFocusServiceChange(e.target.value)}
                 className="w-full bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] focus:outline-none cursor-pointer"
               >
-                <option value="auto">Otomatik (Eksiklere Göre En Uygunu)</option>
-                <option value="web_tasarim">Telefon Uyumlu Yeni Web Sitesi</option>
-                <option value="yerel_seo">Google Harita ve Üst Sıra Çalışması</option>
-                <option value="performans_reklam">Instagram ve Google Reklam Yönetimi</option>
-                <option value="e_ticaret">Online Sipariş / Randevu ve WhatsApp Hattı</option>
+                <option value="auto">{t.audit.focusAuto}</option>
+                <option value="web_tasarim">{t.audit.focusWeb}</option>
+                <option value="yerel_seo">{t.audit.focusSeo}</option>
+                <option value="performans_reklam">{t.audit.focusAds}</option>
+                <option value="e_ticaret">{t.audit.focusEcommerce}</option>
               </select>
             </div>
           </div>
@@ -232,7 +234,7 @@ export const AuditProposalTab: React.FC<AuditProposalTabProps> = ({
               className="w-full sm:w-auto h-11 sm:h-auto inline-flex items-center justify-center gap-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold py-2.5 px-6 rounded-xl text-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               <Sparkles size={16} className={isGeneratingPitch ? 'animate-spin' : ''} />
-              <span>{isGeneratingPitch ? 'Mesaj Yenileniyor...' : 'Mesajı Yenile'}</span>
+              <span>{isGeneratingPitch ? t.audit.regenerating : t.audit.regenerateMessage}</span>
             </button>
           </div>
         </div>

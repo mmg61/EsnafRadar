@@ -22,6 +22,7 @@ import {
 import { LeadCard } from './crm/LeadCard';
 import { LEAD_STATUS_OPTIONS } from './crm/crmConstants';
 import { LeadDetailModal } from './crm/LeadDetailModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type { SavedLead };
 
@@ -43,6 +44,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
   onInspectMerchant,
   onRemindersUpdated
 }) => {
+  const { language, t } = useLanguage();
   const [leads, setLeads] = useState<SavedLead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -89,7 +91,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        const msg = (err instanceof Error ? err.message : '') || 'Müşteri listesi yüklenemedi.';
+        const msg = (err instanceof Error ? err.message : '') || t.crm.toastLoadError;
         setFeedback({ type: 'error', message: msg });
       })
       .finally(() => {
@@ -98,7 +100,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [token, onLeadCountChange]);
+  }, [token, onLeadCountChange, t.crm.toastLoadError]);
 
   const openLeadModal = (lead: SavedLead, tab: 'notes' | 'reminder' | 'outreach') => {
     setSelectedLeadId(lead.id);
@@ -147,16 +149,16 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
         selectedLeadId,
         {
           reminder_at: isoDate,
-          reminder_note: reminderNoteInput.trim() || 'Geri arama / teklif takibi yapılacak',
+          reminder_note: reminderNoteInput.trim() || t.crm.defaultReminderNote,
           reminder_completed: false
         },
         token
       );
       setLeads(prev => prev.map(l => (l.id === selectedLeadId ? updated : l)));
       if (onRemindersUpdated) onRemindersUpdated();
-      showToast('success', 'Geri arama hatırlatıcısı kaydedildi.');
+      showToast('success', t.crm.toastReminderSaved);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Hatırlatıcı kaydedilemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastReminderSaveError);
     } finally {
       setIsSavingReminder(false);
     }
@@ -176,9 +178,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       );
       setLeads(prev => prev.map(l => (l.id === lead.id ? updated : l)));
       if (onRemindersUpdated) onRemindersUpdated();
-      showToast('success', completed ? 'Hatırlatıcı tamamlandı olarak işaretlendi.' : 'Hatırlatıcı tekrar aktif edildi.');
+      showToast('success', completed ? t.crm.toastReminderCompleted : t.crm.toastReminderReactivated);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Hatırlatıcı güncellenemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastReminderUpdateError);
     }
   };
 
@@ -194,9 +196,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       setReminderDateInput('');
       setReminderNoteInput('');
       if (onRemindersUpdated) onRemindersUpdated();
-      showToast('success', 'Hatırlatıcı kaldırıldı.');
+      showToast('success', t.crm.toastReminderRemoved);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Hatırlatıcı silinemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastReminderDeleteError);
     } finally {
       setIsSavingReminder(false);
     }
@@ -206,9 +208,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
     try {
       await updateLeadStatus(leadId, newStatus, token);
       setLeads(prev => prev.map(lead => (lead.id === leadId ? { ...lead, status: newStatus } : lead)));
-      showToast('success', 'Müşteri aşaması güncellendi.');
+      showToast('success', t.crm.toastStatusUpdated);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Durum güncellenirken hata oluştu.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastStatusError);
     }
   };
 
@@ -221,9 +223,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       if (selectedLeadId === leadId) setSelectedLeadId(null);
       if (onLeadCountChange) onLeadCountChange(updated.length);
       if (onRemindersUpdated) onRemindersUpdated();
-      showToast('success', 'Müşteri kaydı listeden silindi.');
+      showToast('success', t.crm.toastLeadDeleted);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Silme işlemi sırasında hata oluştu.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastDeleteError);
     }
   };
 
@@ -231,9 +233,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
     setIsExporting(true);
     try {
       await exportLeadsCsv(token);
-      showToast('success', 'Müşteri listesi CSV olarak indirildi.');
+      showToast('success', t.crm.toastCsvSuccess);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Dışa aktarım başarısız oldu.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastCsvError);
     } finally {
       setIsExporting(false);
     }
@@ -243,7 +245,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
     const audit = lead.merchant.audit_data;
     if (channel === 'WhatsApp' && audit?.sales_pitch_whatsapp) return audit.sales_pitch_whatsapp;
     if (channel === 'Email' && audit?.sales_pitch_email) return audit.sales_pitch_email;
-    return `Merhaba ${lead.merchant.name || 'Yetkili'}, EsnafRadar üzerinden işletmenizin dijital varlığını inceledik. Dijital görünürlük ve web çözümlerimiz hakkında bilgi vermek isteriz.`;
+    return t.crm.defaultPitch(lead.merchant.name);
   };
 
   const handleWhatsAppOutreach = async (lead: SavedLead) => {
@@ -286,7 +288,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
     const email = lead.merchant.email;
     if (!email) return;
     const msgText = getCustomPitchMessage(lead, 'Email');
-    const subject = encodeURIComponent(`${lead.merchant.name} - Dijital Görünürlük ve Teknik Analiz Raporu`);
+    const subject = encodeURIComponent(t.crm.defaultEmailSubject(lead.merchant.name));
     window.location.href = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(msgText)}`;
 
     try {
@@ -323,9 +325,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
         prev.map(l => (l.id === selectedLeadId ? { ...l, notes: [note, ...(l.notes || [])] } : l))
       );
       setNewNoteText('');
-      showToast('success', 'Görüşme notu kaydedildi.');
+      showToast('success', t.crm.toastNoteSaved);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Not kaydedilemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastNoteSaveError);
     } finally {
       setIsSavingNote(false);
     }
@@ -342,9 +344,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       );
       setEditingNoteId(null);
       setEditingNoteText('');
-      showToast('success', 'Not güncellendi.');
+      showToast('success', t.crm.toastNoteUpdated);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Not güncellenemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastNoteUpdateError);
     }
   };
 
@@ -354,9 +356,9 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
       setLeads(prev =>
         prev.map(l => (l.id === leadId ? { ...l, notes: (l.notes || []).filter(n => n.id !== noteId) } : l))
       );
-      showToast('success', 'Not silindi.');
+      showToast('success', t.crm.toastNoteDeleted);
     } catch (err: unknown) {
-      showToast('error', (err instanceof Error ? err.message : '') || 'Not silinemedi.');
+      showToast('error', (err instanceof Error ? err.message : '') || t.crm.toastNoteDeleteError);
     }
   };
 
@@ -404,10 +406,10 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
             <Bell size={20} className="text-amber-400 shrink-0 mt-0.5 animate-bounce" />
             <div>
               <h4 className="text-sm font-bold text-amber-400">
-                Geri Arama Zamanı Gelen {dueReminders.length} Müşteri Var
+                {t.crm.dueTitle(dueReminders.length)}
               </h4>
               <p className="text-xs text-[var(--theme-contrast)]/80 mt-0.5">
-                {dueReminders.map(d => d.merchant.name).join(', ')} için planlanan takip zamanı geldi.
+                {t.crm.dueDesc(dueReminders.map(d => d.merchant.name).join(', '))}
               </p>
             </div>
           </div>
@@ -416,7 +418,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
             onClick={() => setStatusFilter('reminders')}
             className="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors shrink-0 cursor-pointer"
           >
-            Hatırlatıcıları Göster
+            {t.crm.showReminders}
           </button>
         </div>
       )}
@@ -426,7 +428,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
           <Search className="absolute left-3 top-2.5 text-[var(--theme-contrast)]/80" size={18} />
           <input
             type="text"
-            placeholder="İşletme adı, sektör veya adres ara..."
+            placeholder={t.crm.searchPlaceholder}
             value={search}
             onChange={e => setSearch(e.target.value)}
             maxLength={100}
@@ -443,7 +445,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
                 : 'bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border-[var(--theme-border)]'
             }`}
           >
-            Hepsi ({leads.length})
+            {t.crm.filterAll} ({leads.length})
           </button>
 
           <button
@@ -455,7 +457,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
             }`}
           >
             <Bell size={13} />
-            <span>Hatırlatıcılar ({activeReminders.length})</span>
+            <span>{t.crm.filterReminders} ({activeReminders.length})</span>
           </button>
 
           {LEAD_STATUS_OPTIONS.map(opt => {
@@ -470,7 +472,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
                     : 'bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border-[var(--theme-border)]'
                 }`}
               >
-                {opt.label} ({count})
+                {language === 'en' ? opt.labelEn : opt.label} ({count})
               </button>
             );
           })}
@@ -482,7 +484,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
               className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download size={14} />
-              <span>{isExporting ? 'Aktarılıyor...' : 'CSV / Excel İndir'}</span>
+              <span>{isExporting ? t.crm.exporting : t.crm.exportCsv}</span>
             </button>
           )}
         </div>
@@ -490,15 +492,16 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
 
       {loading ? (
         <div className="text-center py-12 text-[var(--theme-contrast)]/80 animate-pulse">
-          Kayıtlı müşteriler yükleniyor...
+          {t.crm.loading}
         </div>
       ) : filteredLeads.length === 0 ? (
         <div className="bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-2xl p-12 text-center">
           <Building2 size={48} className="mx-auto text-[var(--theme-contrast)]/60 mb-3" />
-          <h3 className="text-lg font-bold text-[var(--theme-contrast)]">Kayıtlı Müşteri Bulunamadı</h3>
+          <h3 className="text-lg font-bold text-[var(--theme-contrast)]">{t.crm.emptyTitle}</h3>
           <p className="text-[var(--theme-contrast)]/70 text-sm mt-1 max-w-md mx-auto">
-            Harita üzerinden işletmeleri tarayıp İnceleme Raporu ekranındaki
-            <span className="text-[var(--theme-primary)] font-semibold"> &quot;Müşteri Listeme Kaydet&quot;</span> butonuna tıklayarak potansiyel müşterilerinizi buraya ekleyebilirsiniz.
+            {t.crm.emptyPre}
+            <span className="text-[var(--theme-primary)] font-semibold">{t.crm.emptyHighlight}</span>
+            {t.crm.emptyPost}
           </p>
         </div>
       ) : (
@@ -525,7 +528,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
           {totalPages > 1 && (
             <div className="flex items-center justify-between bg-[var(--theme-surface)] px-4 py-3 rounded-xl border border-[var(--theme-border)]">
               <span className="text-xs font-semibold text-[var(--theme-contrast)]">
-                Toplam {filteredLeads.length} müşteri • Sayfa {safePage} / {totalPages}
+                {t.crm.paginationSummary(filteredLeads.length, safePage, totalPages)}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -534,7 +537,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   className="px-3 py-1.5 rounded-lg bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
-                  Önceki
+                  {t.crm.prev}
                 </button>
                 <button
                   type="button"
@@ -542,7 +545,7 @@ export const SavedLeadsCRM: React.FC<SavedLeadsCRMProps> = ({
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   className="px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] border border-[var(--theme-border)] text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
-                  Sonraki
+                  {t.crm.next}
                 </button>
               </div>
             </div>

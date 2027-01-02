@@ -15,7 +15,9 @@ import { UserProfileView } from './components/UserProfileView';
 import { AuditModal } from './components/AuditModal';
 import { AuthScreen } from './components/AuthScreen';
 import { SettingsView } from './components/SettingsView';
-import { LanguageSelector, type UiLanguage } from './components/LanguageSelector';
+import { LanguageSelector } from './components/LanguageSelector';
+import { useLanguage } from './i18n/LanguageContext';
+import { translateCategoryLabel } from './i18n/translations';
 import {
   Radar,
   Search,
@@ -40,7 +42,7 @@ function App() {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [currentTheme, setCurrentTheme] = useState<ThemeId>(() => getSavedTheme());
-  const [uiLanguage, setUiLanguage] = useState<UiLanguage>('tr');
+  const { language: uiLanguage, setLanguage: setUiLanguage, t } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   React.useEffect(() => {
@@ -245,11 +247,14 @@ function App() {
       for (const item of due) {
         if (!notifiedLeadIdsRef.current.has(item.id)) {
           notifiedLeadIdsRef.current.add(item.id);
-          const msg = `${item.merchant?.name || 'Müşteri'} için geri arama zamanı geldi: ${item.reminder_note || 'Takip yapılacak'}`;
+          const msg = t.radar.reminderDueMsg(
+            item.merchant?.name || t.radar.reminderFallbackName,
+            item.reminder_note || t.radar.reminderFallbackNote
+          );
           showAppToast('success', msg);
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
-              new Notification('EsnafRadar - Geri Arama Hatırlatıcısı', { body: msg });
+              new Notification(t.radar.notificationTitle, { body: msg });
               } catch {
     // Baglanti hatasinda sessizce devam et
   }
@@ -259,7 +264,7 @@ function App() {
       } catch {
     // Baglanti hatasinda sessizce devam et
   }
-  }, []);
+  }, [t]);
 
   React.useEffect(() => {
     if (!token) return;
@@ -294,9 +299,9 @@ function App() {
         setMerchants([]);
         setAuditResult(null);
         setActiveTab('radar');
-        setSessionError('Oturum süreniz sona erdi. Lütfen tekrar giriş yapınız.');
+        setSessionError(t.radar.toastSessionExpired);
       });
-  }, [token]);
+  }, [token, t]);
 
   const handleAudit = async (merchant: Merchant, forceRefresh: boolean = false) => {
     if (!token) return;
@@ -335,7 +340,7 @@ function App() {
       );
       setAuditResult({ ...result, merchantName: merchant.name, merchant: enrichedMerchant });
     } catch (err: unknown) {
-      showAppToast('error', err instanceof Error ? err.message : 'İnceleme sırasında hata oluştu.');
+      showAppToast('error', err instanceof Error ? err.message : t.radar.toastAuditError);
     } finally {
       setIsAuditing(false);
     }
@@ -372,10 +377,10 @@ function App() {
       } else {
         setSavedLeadCount(prev => prev + 1);
       }
-      showAppToast('success', `${auditResult.merchant.name} müşteri listenize kaydedildi.`);
+      showAppToast('success', t.radar.toastLeadSaved(auditResult.merchant.name));
       setTimeout(() => setSaveLeadSuccess(false), 3000);
     } catch (err: unknown) {
-      showAppToast('error', err instanceof Error ? err.message : 'Müşteri kaydedilemedi.');
+      showAppToast('error', err instanceof Error ? err.message : t.radar.toastLeadSaveError);
     } finally {
       setIsSavingLead(false);
     }
@@ -389,14 +394,14 @@ function App() {
             parseFloat(position.coords.latitude.toFixed(6)),
             parseFloat(position.coords.longitude.toFixed(6))
           ]);
-          showAppToast('success', 'Mevcut konumunuz haritaya uygulandı.');
+          showAppToast('success', t.radar.toastLocationApplied);
         },
         () => {
-          showAppToast('error', 'Konum alınamadı. Lütfen tarayıcı izinlerini kontrol edin.');
+          showAppToast('error', t.radar.toastLocationError);
         }
       );
     } else {
-      showAppToast('error', 'Tarayıcınız konum özelliğini desteklemiyor.');
+      showAppToast('error', t.radar.toastLocationUnsupported);
     }
   };
 
@@ -423,9 +428,9 @@ function App() {
     try {
       const results = await scanMerchants(targetLat, targetLon, targetRadius, token, targetCategory);
       setMerchants(results);
-      showAppToast('success', `${results.length} yerel işletme tespit edildi.`);
+      showAppToast('success', t.radar.toastScanSuccess(results.length));
     } catch (err: unknown) {
-      showAppToast('error', err instanceof Error ? err.message : 'Tarama sırasında hata oluştu.');
+      showAppToast('error', err instanceof Error ? err.message : t.radar.toastScanError);
     } finally {
       setIsScanning(false);
     }
@@ -490,9 +495,9 @@ function App() {
         <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center">
           <div className="bg-[var(--theme-canvas)] p-8 rounded-2xl border border-[var(--theme-border)] flex flex-col items-center max-w-md text-center shadow-xl">
             <Radar size={48} className="text-[var(--theme-primary)] animate-spin mb-4" />
-            <h2 className="text-xl font-bold text-[var(--theme-contrast)]">İşletme İnceleniyor...</h2>
+            <h2 className="text-xl font-bold text-[var(--theme-contrast)]">{t.radar.auditingTitle}</h2>
             <p className="text-[var(--theme-contrast)]/75 mt-2 text-sm">
-              Web sitesi, telefon uyumu, Google görünürlüğü ve iletişim bilgileri kontrol ediliyor.
+              {t.radar.auditingDesc}
             </p>
           </div>
         </div>
@@ -535,7 +540,7 @@ function App() {
                 }`}
               >
                 <Compass size={16} className="shrink-0" />
-                <span>Harita Radarı</span>
+                <span>{t.nav.mapRadar}</span>
               </button>
               <button
                 type="button"
@@ -547,10 +552,10 @@ function App() {
                 }`}
               >
                 <Users size={16} className="shrink-0" />
-                <span>Kayıtlı Müşterilerim</span>
+                <span>{t.nav.savedLeads}</span>
                 {dueReminderCount > 0 && (
                   <span
-                    title={`${dueReminderCount} müşterinin geri arama zamanı geldi`}
+                    title={t.nav.dueReminderTitle(dueReminderCount)}
                     className="inline-flex items-center gap-1 bg-amber-600 text-white text-xs px-2 py-0.5 rounded-full font-bold"
                   >
                     <Bell size={11} />
@@ -573,7 +578,7 @@ function App() {
                 }`}
               >
                 <User size={16} className="shrink-0" />
-                <span>Profilim</span>
+                <span>{t.nav.profile}</span>
               </button>
               <button
                 type="button"
@@ -585,7 +590,7 @@ function App() {
                 }`}
               >
                 <Settings size={16} className="shrink-0" />
-                <span>Ayarlar</span>
+                <span>{t.nav.settings}</span>
               </button>
               <span className="w-px h-5 bg-[var(--theme-border)] mx-0.5 shrink-0" aria-hidden="true" />
               <LanguageSelector
@@ -604,7 +609,7 @@ function App() {
               className="group flex items-center h-[42px] gap-2 px-3.5 xl:px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:bg-[var(--theme-muted)] hover:text-[var(--theme-contrast)] transition-colors cursor-pointer font-semibold text-sm whitespace-nowrap shrink-0"
             >
               <LogOut size={16} className="transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
-              <span>Çıkış Yap</span>
+              <span>{t.nav.signOut}</span>
             </button>
           </div>
 
@@ -613,7 +618,7 @@ function App() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(prev => !prev)}
-              aria-label={isMobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+              aria-label={isMobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={isMobileMenuOpen}
               className="relative w-10 h-10 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)]/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
@@ -661,7 +666,7 @@ function App() {
         >
           <div className="overflow-hidden">
             <nav
-              aria-label="Mobil navigasyon menüsü"
+              aria-label={t.nav.mobileNavAria}
               className={`border-t border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 py-3.5 shadow-2xl space-y-1.5 transition-transform duration-300 ease-out ${
                 isMobileMenuOpen ? 'translate-y-0' : '-translate-y-2'
               }`}
@@ -680,7 +685,7 @@ function App() {
               >
                 <span className="flex items-center gap-2.5">
                   <Compass size={17} className="shrink-0" />
-                  <span>Harita Radarı</span>
+                  <span>{t.nav.mapRadar}</span>
                 </span>
               </button>
 
@@ -698,7 +703,7 @@ function App() {
               >
                 <span className="flex items-center gap-2.5">
                   <Users size={17} className="shrink-0" />
-                  <span>Kayıtlı Müşterilerim</span>
+                  <span>{t.nav.savedLeads}</span>
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {dueReminderCount > 0 && (
@@ -729,7 +734,7 @@ function App() {
               >
                 <span className="flex items-center gap-2.5">
                   <User size={17} className="shrink-0" />
-                  <span>Profilim</span>
+                  <span>{t.nav.profile}</span>
                 </span>
               </button>
 
@@ -747,7 +752,7 @@ function App() {
               >
                 <span className="flex items-center gap-2.5">
                   <Settings size={17} className="shrink-0" />
-                  <span>Ayarlar</span>
+                  <span>{t.nav.settings}</span>
                 </span>
               </button>
 
@@ -755,7 +760,7 @@ function App() {
               <div className="pt-2.5 mt-1 border-t border-[var(--theme-border)] flex items-center justify-between gap-3 px-1">
                 <span className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-contrast)]/80">
                   <Globe size={15} className="text-[var(--theme-primary)] shrink-0" />
-                  <span>Dil Seçimi</span>
+                  <span>{t.langSelector.mobileLabel}</span>
                 </span>
                 <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-border)]">
                   <button
@@ -791,7 +796,7 @@ function App() {
                   className="w-full h-11 flex items-center justify-center gap-2 px-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)] transition-colors cursor-pointer font-semibold text-sm"
                 >
                   <LogOut size={16} className="shrink-0" />
-                  <span>Çıkış Yap</span>
+                  <span>{t.nav.signOut}</span>
                 </button>
               </div>
             </nav>
@@ -807,7 +812,7 @@ function App() {
             token={token}
             onAccountDeleted={() => {
               handleLogout();
-              setSessionError('Hesabınız ve ilişkili tüm verileriniz kalıcı olarak silindi.');
+              setSessionError(t.radar.toastAccountDeleted);
             }}
           />
         ) : activeTab === 'crm' ? (
@@ -827,39 +832,39 @@ function App() {
                     <div className="flex items-center justify-between">
                       <h2 className="text-lg font-bold text-[var(--theme-contrast)] flex items-center gap-2">
                         <Compass size={18} className="text-[var(--theme-primary)]" />
-                        <span>Radar Kontrolü</span>
+                        <span>{t.radar.title}</span>
                       </h2>
                       <button
                         onClick={handleGetLocation}
                         className="inline-flex items-center gap-1.5 text-xs bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] px-3 py-1.5 rounded-lg text-[var(--theme-contrast)] border border-[var(--theme-border)] font-semibold transition-colors cursor-pointer"
                       >
                         <MapPin size={13} />
-                        <span>Konum</span>
+                        <span>{t.radar.locate}</span>
                       </button>
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                        Hedef Sektör
+                        {t.radar.targetIndustry}
                       </label>
                       <select
                         value={selectedCategory}
                         onChange={e => setSelectedCategory(e.target.value)}
                         className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-lg px-3 py-2.5 text-xs text-[var(--theme-contrast)] font-medium focus:outline-none focus:border-[var(--theme-primary)] cursor-pointer"
                       >
-                        <option value="all">Tüm Sektörler (Geniş Tarama)</option>
-                        <option value="food">Yeme & İçme (Restoran, Kafe, Fırın)</option>
-                        <option value="beauty">Güzellik & Bakım (Kuaför, Berber, Spa)</option>
-                        <option value="auto">Oto & Sanayi (Tamir, Yıkama, Lastik)</option>
-                        <option value="retail">Perakende & Market (Butik, Bakkal)</option>
-                        <option value="health">Sağlık & Medikal (Eczane, Diş, Klinik)</option>
-                        <option value="services">Hizmet & Ofis (Emlak, Avukat, Otel, Spor)</option>
+                        <option value="all">{t.radar.catAll}</option>
+                        <option value="food">{t.radar.catFood}</option>
+                        <option value="beauty">{t.radar.catBeauty}</option>
+                        <option value="auto">{t.radar.catAuto}</option>
+                        <option value="retail">{t.radar.catRetail}</option>
+                        <option value="health">{t.radar.catHealth}</option>
+                        <option value="services">{t.radar.catServices}</option>
                       </select>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">Enlem (Lat)</label>
+                        <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">{t.radar.latitude}</label>
                         <input
                           type="number"
                           step="0.0001"
@@ -872,7 +877,7 @@ function App() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">Boylam (Lon)</label>
+                        <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">{t.radar.longitude}</label>
                         <input
                           type="number"
                           step="0.0001"
@@ -888,8 +893,8 @@ function App() {
 
                     <div>
                       <div className="flex justify-between text-xs text-[var(--theme-contrast)] mb-1.5">
-                        <span className="font-semibold">Tarama Yarıçapı</span>
-                        <span className="text-[var(--theme-primary)] font-bold">{radius} metre</span>
+                        <span className="font-semibold">{t.radar.radius}</span>
+                        <span className="text-[var(--theme-primary)] font-bold">{t.radar.radiusValue(radius)}</span>
                       </div>
                       <input
                         type="range"
@@ -909,11 +914,11 @@ function App() {
                     className="w-full flex items-center justify-center gap-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-semibold h-11 rounded-xl border border-[var(--theme-border)] transition-colors disabled:opacity-50 text-sm cursor-pointer"
                   >
                     {isScanning ? (
-                      <span className="animate-pulse">Derin Tarama Yapılıyor...</span>
+                      <span className="animate-pulse">{t.radar.scanning}</span>
                     ) : (
                       <>
                         <Search size={16} />
-                        <span>Radarı Başlat & Tara</span>
+                        <span>{t.radar.startScan}</span>
                       </>
                     )}
                   </button>
@@ -937,7 +942,7 @@ function App() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-base font-bold text-[var(--theme-contrast)]">
-                    Bulunan İşletmeler
+                    {t.radar.discoveredTitle}
                   </h2>
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 border border-[var(--theme-border)]">
                     {filteredMerchants.length}
@@ -951,7 +956,7 @@ function App() {
                       <Search size={14} className="absolute left-3 top-2.5 text-[var(--theme-contrast)]/60" />
                       <input
                         type="text"
-                        placeholder="Sonuçlarda ara..."
+                        placeholder={t.radar.searchPlaceholder}
                         value={searchQuery}
                         onChange={e => {
                           setSearchQuery(e.target.value);
@@ -973,7 +978,7 @@ function App() {
                           : 'bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border-[var(--theme-border)]'
                       }`}
                     >
-                      Web Sitesi Yok
+                      {t.radar.filterNoWebsite}
                     </button>
 
                     <button
@@ -988,7 +993,7 @@ function App() {
                           : 'bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border-[var(--theme-border)]'
                       }`}
                     >
-                      Telefonu Var
+                      {t.radar.filterHasPhone}
                     </button>
 
                     <button
@@ -1003,7 +1008,7 @@ function App() {
                           : 'bg-[var(--theme-canvas)] text-[var(--theme-contrast)]/80 hover:text-[var(--theme-contrast)] border-[var(--theme-border)]'
                       }`}
                     >
-                      Zincirleri Gizle
+                      {t.radar.filterHideChains}
                     </button>
                   </div>
                 )}
@@ -1012,13 +1017,13 @@ function App() {
               {merchants.length === 0 ? (
                 <div className="py-10 text-center bg-[var(--theme-canvas)] rounded-xl border border-[var(--theme-border)]">
                   <p className="text-[var(--theme-contrast)]/70 text-xs">
-                    Haritada konumu seçin veya hedef pini sürükleyin, ardından &quot;Radarı Başlat &amp; Tara&quot; butonuna basın.
+                    {t.radar.emptyPrompt}
                   </p>
                 </div>
               ) : filteredMerchants.length === 0 ? (
                 <div className="py-10 text-center bg-[var(--theme-canvas)] rounded-xl border border-[var(--theme-border)]">
                   <p className="text-[var(--theme-contrast)]/70 text-xs">
-                    Seçili filtrelere uygun işletme bulunamadı.
+                    {t.radar.emptyFiltered}
                   </p>
                 </div>
               ) : (
@@ -1036,13 +1041,13 @@ function App() {
                             {m.name}
                           </h3>
                           <p className="text-xs text-[var(--theme-contrast)]/65 mt-0.5 truncate">
-                            {m.category_label || m.category}
+                            {translateCategoryLabel(m.category, m.category_label, uiLanguage)}
                           </p>
                         </div>
 
                         <div className="flex items-center justify-between text-[11px] text-[var(--theme-contrast)]/70">
                           <span>
-                            {m.website ? 'Web Var' : 'Web Yok'} • {m.phone ? 'Tel Var' : 'Tel Yok'}
+                            {m.website ? t.radar.hasWeb : t.radar.noWeb} • {m.phone ? t.radar.hasPhone : t.radar.noPhone}
                           </span>
                           <ChevronRight
                             size={14}
@@ -1062,7 +1067,7 @@ function App() {
                           className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)]/85 hover:text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold transition-colors cursor-pointer"
                         >
                           <span>
-                            Daha Fazla Göster ({remainingMerchantsCount} kaldı)
+                            {t.radar.showMore(remainingMerchantsCount)}
                           </span>
                           <ChevronDown size={15} />
                         </button>
@@ -1074,7 +1079,7 @@ function App() {
                           onClick={() => setVisibleRows(3)}
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)]/70 hover:text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-medium transition-colors cursor-pointer"
                         >
-                          <span>Daha Az Göster</span>
+                          <span>{t.radar.showLess}</span>
                           <ChevronUp size={15} />
                         </button>
                       )}

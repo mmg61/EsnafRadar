@@ -19,6 +19,8 @@ import {
 } from '../api';
 import type { AuditResult } from '../types';
 import { normalizeAndDeduplicatePhones } from './audit/phoneUtils';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateCategoryLabel } from '../i18n/translations';
 import { AuditOverviewTab } from './audit/AuditOverviewTab';
 import { AuditProposalTab } from './audit/AuditProposalTab';
 import { AuditDemoSiteTab } from './audit/AuditDemoSiteTab';
@@ -46,15 +48,16 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   onReAudit,
   onAuditResultUpdate
 }) => {
+  const { language, t } = useLanguage();
   const activeToken = token || localStorage.getItem('token') || '';
-  const displayName = auditResult.merchantName || auditResult.merchant?.name || 'İşletme';
+  const displayName = auditResult.merchantName || auditResult.merchant?.name || t.audit.defaultMerchantName;
 
   const [mainTab, setMainTab] = useState<MainModalTab>('overview');
   const [copied, setCopied] = useState(false);
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
-  const [demoSiteHtml, setDemoSiteHtml] = useState<string>('');
+  const [demoSiteCache, setDemoSiteCache] = useState<{ lang: string; html: string } | null>(null);
   const [isGeneratingDemoSite, setIsGeneratingDemoSite] = useState<boolean>(false);
 
   const [tone, setTone] = useState<string>('kurumsal');
@@ -120,6 +123,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
   const merchant = auditResult.merchant;
   const effectiveWebsite = auditResult.discovered_website || merchant?.website || null;
   const hasWebsite = Boolean(effectiveWebsite || auditResult.has_website);
+  const demoSiteHtml = demoSiteCache?.lang === language ? demoSiteCache.html : '';
 
   const allPhones: string[] = normalizeAndDeduplicatePhones([
     merchant?.phone,
@@ -202,10 +206,10 @@ export const AuditModal: React.FC<AuditModalProps> = ({
         },
         activeToken
       );
-      setPitchStatusMessage('PDF inceleme raporu bilgisayarınıza indirildi.');
+      setPitchStatusMessage(t.audit.statusPdfDownloaded);
       setTimeout(() => setPitchStatusMessage(null), 3500);
     } catch (err: unknown) {
-      setPitchStatusMessage((err instanceof Error ? err.message : '') || 'PDF raporu indirilemedi.');
+      setPitchStatusMessage((err instanceof Error ? err.message : '') || t.audit.statusPdfError);
     } finally {
       setIsExportingPdf(false);
     }
@@ -231,9 +235,9 @@ export const AuditModal: React.FC<AuditModalProps> = ({
         },
         activeToken
       );
-      setDemoSiteHtml(res.html_content || '');
+      setDemoSiteCache({ lang: language, html: res.html_content || '' });
     } catch (err: unknown) {
-      setPitchStatusMessage((err instanceof Error ? err.message : '') || 'Örnek site taslağı oluşturulamadı.');
+      setPitchStatusMessage((err instanceof Error ? err.message : '') || t.audit.statusDemoError);
     } finally {
       setIsGeneratingDemoSite(false);
     }
@@ -257,7 +261,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
       .slice(0, 40);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${safeName}_ornek_web_sitesi.html`;
+    a.download = language === 'en' ? `${safeName}_demo_website.html` : `${safeName}_ornek_web_sitesi.html`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -274,12 +278,12 @@ export const AuditModal: React.FC<AuditModalProps> = ({
       setApiKeyInput('');
       setPitchStatusMessage(
         updated.configured
-          ? 'Google Gemini anahtarı kaydedildi.'
-          : 'Anahtar kaldırıldı; standart teklif oluşturucu aktif.'
+          ? t.audit.statusKeySaved
+          : t.audit.statusKeyRemoved
       );
       setTimeout(() => setPitchStatusMessage(null), 4000);
     } catch (err: unknown) {
-      setPitchStatusMessage((err instanceof Error ? err.message : '') || 'Anahtar kaydedilemedi.');
+      setPitchStatusMessage((err instanceof Error ? err.message : '') || t.audit.statusKeyError);
     } finally {
       setIsSavingApiKey(false);
     }
@@ -321,14 +325,65 @@ export const AuditModal: React.FC<AuditModalProps> = ({
         });
       }
 
-      setPitchStatusMessage('Teklif mesajı seçtiğiniz ayarlara göre yenilendi.');
+      setPitchStatusMessage(t.audit.statusPitchRefreshed);
       setTimeout(() => setPitchStatusMessage(null), 4000);
     } catch (err: unknown) {
-      setPitchStatusMessage((err instanceof Error ? err.message : '') || 'Teklif oluşturulurken bir hata oluştu.');
+      setPitchStatusMessage((err instanceof Error ? err.message : '') || t.audit.statusPitchError);
     } finally {
       setIsGeneratingPitch(false);
     }
   };
+
+  // Ornek site sekmesindeyken dil degisirse yeni dilde yeniden olustur
+  useEffect(() => {
+    if (mainTab !== 'demo_site' || hasWebsite || demoSiteHtml || !activeToken) {
+      return;
+    }
+    let cancelled = false;
+    generateDemoSite(
+      {
+        merchant_name: displayName,
+        category: merchant?.category_label || merchant?.category || 'Yerel İşletme',
+        phone: effectivePhone,
+        email: effectiveEmail,
+        address: merchant?.address || null,
+        opening_hours: merchant?.opening_hours || null,
+        instagram: socialLinks.instagram || merchant?.instagram || null,
+        latitude: merchant?.latitude || null,
+        longitude: merchant?.longitude || null
+      },
+      activeToken
+    )
+      .then(res => {
+        if (!cancelled) setDemoSiteCache({ lang: language, html: res.html_content || '' });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setPitchStatusMessage((err instanceof Error ? err.message : '') || t.audit.statusDemoError);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    mainTab,
+    hasWebsite,
+    demoSiteHtml,
+    activeToken,
+    language,
+    displayName,
+    merchant?.category_label,
+    merchant?.category,
+    merchant?.address,
+    merchant?.opening_hours,
+    merchant?.instagram,
+    merchant?.latitude,
+    merchant?.longitude,
+    effectivePhone,
+    effectiveEmail,
+    socialLinks.instagram,
+    t.audit.statusDemoError
+  ]);
 
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-hidden overscroll-contain">
@@ -336,7 +391,9 @@ export const AuditModal: React.FC<AuditModalProps> = ({
         <div className="bg-[var(--theme-canvas)] px-4 py-3 sm:px-7 sm:py-5 border-b border-[var(--theme-border)] flex justify-between items-center gap-3 shrink-0">
           <div className="min-w-0">
             <span className="text-xs font-semibold text-[var(--theme-primary)]">
-              {merchant?.category_label || merchant?.category || 'İşletme İnceleme Raporu'}
+              {merchant?.category_label || merchant?.category
+                ? translateCategoryLabel(merchant?.category, merchant?.category_label, language)
+                : t.audit.defaultCategory}
             </span>
             <h2 className="text-lg sm:text-2xl font-bold text-[var(--theme-contrast)] mt-0.5 leading-snug break-words">
               {displayName}
@@ -347,7 +404,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             {onReAudit && (
               <button
                 onClick={onReAudit}
-                title="İncelemeyi Yenile"
+                title={t.audit.reAuditTitle}
                 className="w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] transition-colors cursor-pointer"
               >
                 <RefreshCw size={17} />
@@ -377,8 +434,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             }`}
           >
             <FileText size={15} className="hidden sm:block shrink-0" />
-            <span className="sm:hidden">Özet</span>
-            <span className="hidden sm:inline">1. Özet ve İletişim</span>
+            <span className="sm:hidden">{t.audit.tabOverviewShort}</span>
+            <span className="hidden sm:inline">{t.audit.tabOverviewFull}</span>
           </button>
 
           <button
@@ -391,8 +448,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             }`}
           >
             <Wand2 size={15} className="hidden sm:block shrink-0" />
-            <span className="sm:hidden">Teklif</span>
-            <span className="hidden sm:inline">2. Hazır Teklif Mesajı</span>
+            <span className="sm:hidden">{t.audit.tabProposalShort}</span>
+            <span className="hidden sm:inline">{t.audit.tabProposalFull}</span>
           </button>
 
           {!hasWebsite && (
@@ -406,8 +463,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
               }`}
             >
               <LayoutTemplate size={15} className="hidden sm:block shrink-0" />
-              <span className="sm:hidden">Örnek Site</span>
-              <span className="hidden sm:inline">3. Örnek Site Taslağı</span>
+              <span className="sm:hidden">{t.audit.tabDemoShort}</span>
+              <span className="hidden sm:inline">{t.audit.tabDemoFull}</span>
             </button>
           )}
         </div>
@@ -447,7 +504,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             <AuditDemoSiteTab
               merchantName={displayName}
               demoSiteHtml={demoSiteHtml}
-              isGeneratingDemoSite={isGeneratingDemoSite}
+              isGeneratingDemoSite={isGeneratingDemoSite || (!demoSiteHtml && !pitchStatusMessage)}
               onOpenInNewTab={handleOpenDemoInNewTab}
               onDownloadHtml={handleDownloadDemoHtml}
             />
@@ -477,10 +534,10 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             <BookmarkPlus size={17} className="shrink-0" />
             <span>
               {isSavingLead
-                ? 'Kaydediliyor...'
+                ? t.audit.savingLead
                 : saveLeadSuccess
-                  ? 'Listeye Kaydedildi'
-                  : 'Müşteri Listeme Kaydet'}
+                  ? t.audit.leadSaved
+                  : t.audit.saveLead}
             </span>
           </button>
 
@@ -489,7 +546,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             onClick={onClose}
             className="col-span-1 sm:order-1 sm:mr-auto w-full sm:w-auto h-11 sm:h-auto bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
           >
-            Kapat
+            {t.audit.close}
           </button>
 
           <button
@@ -499,8 +556,8 @@ export const AuditModal: React.FC<AuditModalProps> = ({
             className="col-span-1 sm:order-2 w-full sm:w-auto h-11 sm:h-auto px-4 py-2.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-50"
           >
             <FileDown size={15} className="shrink-0" />
-            <span className="sm:hidden">{isExportingPdf ? 'Hazırlanıyor...' : 'PDF İndir'}</span>
-            <span className="hidden sm:inline">{isExportingPdf ? 'PDF Hazırlanıyor...' : 'PDF Rapor İndir'}</span>
+            <span className="sm:hidden">{isExportingPdf ? t.audit.pdfPreparingShort : t.audit.pdfShort}</span>
+            <span className="hidden sm:inline">{isExportingPdf ? t.audit.pdfPreparingFull : t.audit.pdfFull}</span>
           </button>
         </div>
       </div>

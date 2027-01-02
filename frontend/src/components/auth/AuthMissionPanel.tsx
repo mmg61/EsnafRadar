@@ -1,5 +1,6 @@
 import React from 'react';
 import { Users, MapPin, Globe, ArrowUp } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface AuthMissionPanelProps {
   panelRef?: React.RefObject<HTMLDivElement | null>;
@@ -12,6 +13,8 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
   showScrollUpButton = false,
   onScrollToLogin,
 }) => {
+  const { t } = useLanguage();
+
   return (
     <div
       ref={panelRef}
@@ -20,10 +23,10 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
       <div className="flex flex-col justify-center max-w-lg mx-auto w-full py-6">
         <div className="text-center flex flex-col items-center">
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--theme-hero-text)] leading-snug tracking-tight">
-            Yerel İşletmelerin Dijital Varlıklarını Analiz Edin ve Satış Süreçlerini Yönetin
+            {t.auth.missionTitle}
           </h2>
           <p className="mt-4 text-sm text-[var(--theme-hero-text)]/80 leading-relaxed max-w-md">
-            Açık kaynaklı harita verileri üzerinden bölgesel tarama gerçekleştirin, işletmelerin web ve iletişim altyapılarını denetleyin ve potansiyel müşterilerinizi tek merkezden takip edin.
+            {t.auth.missionDesc}
           </p>
         </div>
 
@@ -32,10 +35,10 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
             <div className="absolute -left-[7px] top-1 w-3.5 h-3.5 rounded-full bg-[var(--theme-primary)] border border-white/60" />
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-hero-text)]">
               <MapPin size={14} />
-              <span>01. Bölgesel Tarama ve Keşif</span>
+              <span>{t.auth.step1Title}</span>
             </div>
             <p className="mt-1.5 text-xs text-[var(--theme-hero-text)]/75 leading-relaxed">
-              Overpass API motoru ve 40&apos;tan fazla sektör filtresi ile hedef koordinattaki ticari işletmeleri anlık olarak tespit edin.
+              {t.auth.step1Desc}
             </p>
           </div>
 
@@ -43,10 +46,10 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
             <div className="absolute -left-[7px] top-1 w-3.5 h-3.5 rounded-full bg-[var(--theme-hero-bg)] border border-white/60" />
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-hero-text)]">
               <Globe size={14} />
-              <span>02. Dijital Varlık Röntgeni</span>
+              <span>{t.auth.step2Title}</span>
             </div>
             <p className="mt-1.5 text-xs text-[var(--theme-hero-text)]/75 leading-relaxed">
-              HTTP durum kodu, SSL sertifikası, mobil uyumluluk sinyali ve sosyal medya varlıklarını otomatik denetleyerek fırsat puanı hesaplayın.
+              {t.auth.step2Desc}
             </p>
           </div>
 
@@ -54,10 +57,10 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
             <div className="absolute -left-[7px] top-1 w-3.5 h-3.5 rounded-full bg-[var(--theme-hero-bg)] border border-white/60" />
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-hero-text)]">
               <Users size={14} />
-              <span>03. Müşteri İlişkileri ve Doğrudan İletişim</span>
+              <span>{t.auth.step3Title}</span>
             </div>
             <p className="mt-1.5 text-xs text-[var(--theme-hero-text)]/75 leading-relaxed">
-              İncelenen işletmeleri müşteri aday listesine kaydedin, satış aşamalarını güncelleyin ve doğrudan kurumsal iletişim başlatın.
+              {t.auth.step3Desc}
             </p>
           </div>
         </div>
@@ -66,7 +69,7 @@ export const AuthMissionPanel: React.FC<AuthMissionPanelProps> = ({
       <button
         type="button"
         onClick={onScrollToLogin}
-        aria-label="Giriş formuna çık"
+        aria-label={t.auth.scrollToLoginAria}
         aria-hidden={!showScrollUpButton}
         tabIndex={showScrollUpButton ? 0 : -1}
         className={`lg:hidden absolute bottom-5 right-5 z-20 w-11 h-11 rounded-full bg-[var(--theme-canvas)] hover:bg-[var(--theme-primary)] text-[var(--theme-primary)] hover:text-[var(--theme-on-primary)] border border-[var(--theme-border)] shadow-md flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${

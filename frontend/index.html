@@ -17,6 +17,8 @@
           var saved = localStorage.getItem('esnafradar_theme_v2');
           var theme = palettes[saved] ? saved : 'midnight';
           document.documentElement.setAttribute('data-theme', theme);
+          var savedLang = localStorage.getItem('esnafradar_ui_lang');
+          document.documentElement.lang = savedLang === 'en' ? 'en' : 'tr';
           var p = palettes[theme];
           var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">' +
             '<circle cx="12" cy="12" r="11.5" fill="' + p.bg + '"/>' +

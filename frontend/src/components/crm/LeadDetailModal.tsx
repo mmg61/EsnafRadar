@@ -11,6 +11,7 @@ import {
   CalendarClock
 } from 'lucide-react';
 import type { SavedLead } from '../../types';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface LeadDetailModalProps {
   lead: SavedLead;
@@ -65,6 +66,9 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
   onToggleReminderComplete,
   onClearReminder
 }) => {
+  const { language, t } = useLanguage();
+  const dateLocale = language === 'en' ? 'en-US' : 'tr-TR';
+
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
       <div className="bg-[var(--theme-surface)] w-full max-w-2xl rounded-2xl border border-[var(--theme-border)] shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
@@ -72,7 +76,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
           <div className="min-w-0">
             <h3 className="text-lg font-bold text-[var(--theme-contrast)] break-words">{lead.merchant.name}</h3>
             <p className="text-xs text-[var(--theme-contrast)]/80">
-              Müşteri Not Defteri, Geri Arama Hatırlatıcısı ve İletişim Kayıtları
+              {t.crm.modalSubtitle}
             </p>
           </div>
           <button
@@ -94,7 +98,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
             }`}
           >
             <StickyNote size={14} className="shrink-0" />
-            <span>Görüşme Notları ({lead.notes?.length || 0})</span>
+            <span>{t.crm.tabNotes(lead.notes?.length || 0)}</span>
           </button>
 
           <button
@@ -107,7 +111,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
             }`}
           >
             <CalendarClock size={14} className="shrink-0" />
-            <span>Geri Arama Hatırlatıcısı</span>
+            <span>{t.crm.tabReminder}</span>
           </button>
 
           <button
@@ -120,7 +124,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
             }`}
           >
             <History size={14} className="shrink-0" />
-            <span>İletişim Geçmişi ({lead.outreach_logs?.length || 0})</span>
+            <span>{t.crm.tabOutreach(lead.outreach_logs?.length || 0)}</span>
           </button>
         </div>
 
@@ -132,7 +136,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                   rows={3}
                   value={newNoteText}
                   onChange={e => onNewNoteTextChange(e.target.value)}
-                  placeholder="Görüşme detayları, karar verici ismi, fiyat teklifi vb. notunuzu yazınız..."
+                  placeholder={t.crm.notePlaceholder}
                   className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl p-3 text-xs text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/50 focus:outline-none focus:border-[var(--theme-primary)]"
                 />
                 <div className="flex justify-end">
@@ -142,7 +146,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     <Plus size={14} />
-                    <span>{isSavingNote ? 'Ekleniyor...' : 'Not Ekle'}</span>
+                    <span>{isSavingNote ? t.crm.addingNote : t.crm.addNote}</span>
                   </button>
                 </div>
               </form>
@@ -150,7 +154,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
               <div className="space-y-3 pt-2">
                 {!lead.notes || lead.notes.length === 0 ? (
                   <p className="text-center text-xs text-[var(--theme-contrast)]/60 py-6">
-                    Bu müşteri için henüz görüşme notu eklenmemiş.
+                    {t.crm.emptyNotes}
                   </p>
                 ) : (
                   lead.notes.map(note => (
@@ -160,7 +164,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                     >
                       <div className="flex items-center justify-between text-[11px] text-[var(--theme-contrast)]/80">
                         <span>
-                          {new Date(note.created_at).toLocaleString('tr-TR', {
+                          {new Date(note.created_at).toLocaleString(dateLocale, {
                             day: '2-digit',
                             month: 'long',
                             year: 'numeric',
@@ -173,7 +177,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                             type="button"
                             onClick={() => onStartEditNote(note.id, note.content)}
                             className="text-[var(--theme-contrast)]/80 hover:text-[var(--theme-primary)] cursor-pointer"
-                            title="Düzenle"
+                            title={t.crm.edit}
                           >
                             <Edit3 size={13} />
                           </button>
@@ -181,7 +185,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                             type="button"
                             onClick={() => onRemoveNote(lead.id, note.id)}
                             className="text-[var(--theme-contrast)]/80 hover:text-rose-400 cursor-pointer"
-                            title="Sil"
+                            title={t.crm.deleteBtn}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -202,7 +206,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                               onClick={onCancelEditNote}
                               className="px-3 py-1 rounded bg-[var(--theme-surface)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs cursor-pointer"
                             >
-                              İptal
+                              {t.crm.cancel}
                             </button>
                             <button
                               type="button"
@@ -210,7 +214,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                               className="inline-flex items-center gap-1 px-3 py-1 rounded bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-semibold cursor-pointer"
                             >
                               <Check size={12} />
-                              <span>Kaydet</span>
+                              <span>{t.crm.save}</span>
                             </button>
                           </div>
                         </div>
@@ -230,15 +234,15 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
             <form onSubmit={onSaveReminder} className="space-y-5">
               <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl p-4 space-y-3">
                 <label className="block text-xs font-bold text-[var(--theme-contrast)]">
-                  Hızlı Zaman Seçimi
+                  {t.crm.quickTime}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { key: '1h' as const, label: '1 Saat Sonra' },
-                    { key: 'tomorrow10' as const, label: 'Yarın 10:00' },
-                    { key: 'tomorrow14' as const, label: 'Yarın 14:00' },
-                    { key: '3d' as const, label: '3 Gün Sonra' },
-                    { key: '1w' as const, label: '1 Hafta Sonra' },
+                    { key: '1h' as const, label: t.crm.preset1h },
+                    { key: 'tomorrow10' as const, label: t.crm.presetTomorrow10 },
+                    { key: 'tomorrow14' as const, label: t.crm.presetTomorrow14 },
+                    { key: '3d' as const, label: t.crm.preset3d },
+                    { key: '1w' as const, label: t.crm.preset1w },
                   ].map(preset => (
                     <button
                       key={preset.key}
@@ -255,7 +259,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                    Tarih ve Saat
+                    {t.crm.dateTimeLabel}
                   </label>
                   <input
                     type="datetime-local"
@@ -267,13 +271,13 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[var(--theme-contrast)] mb-1.5">
-                    Hatırlatma Notu
+                    {t.crm.reminderNoteLabel}
                   </label>
                   <input
                     type="text"
                     value={reminderNoteInput}
                     onChange={e => onReminderNoteInputChange(e.target.value)}
-                    placeholder="Örn: İşletme sahibiyle fiyat görüşülecek"
+                    placeholder={t.crm.reminderNotePlaceholder}
                     maxLength={140}
                     className="w-full bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--theme-contrast)] placeholder-[var(--theme-contrast)]/50 focus:outline-none focus:border-amber-500"
                   />
@@ -289,7 +293,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                         onClick={() => onToggleReminderComplete(lead, !lead.reminder_completed)}
                         className="px-3.5 py-2.5 rounded-xl bg-[var(--theme-canvas)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold cursor-pointer"
                       >
-                        {lead.reminder_completed ? 'Tekrar Aktif Et' : 'Arandı / Tamamlandı İşaretle'}
+                        {lead.reminder_completed ? t.crm.reactivateReminder : t.crm.completeReminder}
                       </button>
                       <button
                         type="button"
@@ -297,7 +301,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                         disabled={isSavingReminder}
                         className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold cursor-pointer"
                       >
-                        Hatırlatıcıyı Kaldır
+                        {t.crm.removeReminder}
                       </button>
                     </>
                   )}
@@ -309,7 +313,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Bell size={14} />
-                  <span>{isSavingReminder ? 'Kaydediliyor...' : 'Hatırlatıcıyı Kaydet'}</span>
+                  <span>{isSavingReminder ? t.crm.savingReminder : t.crm.saveReminder}</span>
                 </button>
               </div>
             </form>
@@ -319,7 +323,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
             <div className="space-y-3">
               {!lead.outreach_logs || lead.outreach_logs.length === 0 ? (
                 <p className="text-center text-xs text-[var(--theme-contrast)]/60 py-6">
-                  Bu müşteriyle henüz WhatsApp veya E-posta üzerinden kayıtlı bir iletişim başlatılmamış.
+                  {t.crm.emptyOutreach}
                 </p>
               ) : (
                 lead.outreach_logs.map(log => (
@@ -329,10 +333,10 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-[var(--theme-primary)]">
-                        Kanal: {log.channel}
+                        {t.crm.channelLabel} {log.channel}
                       </span>
                       <span className="text-[11px] text-[var(--theme-contrast)]/80">
-                        {new Date(log.sent_at).toLocaleString('tr-TR', {
+                        {new Date(log.sent_at).toLocaleString(dateLocale, {
                           day: '2-digit',
                           month: 'long',
                           year: 'numeric',

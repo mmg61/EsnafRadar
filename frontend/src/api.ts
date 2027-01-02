@@ -1,9 +1,15 @@
 import type { AuditResult, DemoSiteResponse, LeadNote, Merchant, OutreachLog, SavedLead, UserProfile } from './types';
+import { getSavedLanguage, translateServerMessage, type UiLanguage } from './i18n/translations';
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 export const API_BASE_URL: string = API_URL.replace(/\/api\/?$/, '');
 
-export const localizeAuthAndApiError = (raw: unknown, fallback: string): string => {
+export const localizeAuthAndApiError = (
+  raw: unknown,
+  fallback: string,
+  lang: UiLanguage = getSavedLanguage()
+): string => {
+  const isEn = lang === 'en';
   if (typeof raw === 'string' && raw.trim()) {
     const msg = raw.trim();
     const lower = msg.toLowerCase();
@@ -13,21 +19,29 @@ export const localizeAuthAndApiError = (raw: unknown, fallback: string): string 
       lower.includes('load failed') ||
       lower.includes('fetch failed')
     ) {
-      return 'Sunucuya bağlanılamadı. Lütfen bağlantınızı veya sunucu durumunu kontrol edin.';
+      return isEn
+        ? 'Could not reach the server. Please check your connection and try again.'
+        : 'Sunucuya bağlanılamadı. Lütfen bağlantınızı veya sunucu durumunu kontrol edin.';
     }
     if (lower === 'incorrect email or password' || lower === 'invalid credentials') {
-      return 'E-posta veya şifre hatalı.';
+      return isEn ? 'Invalid email or password.' : 'E-posta veya şifre hatalı.';
     }
     if (lower === 'not authenticated' || lower === 'could not validate credentials') {
-      return 'Oturum süreniz sona erdi. Lütfen tekrar giriş yapınız.';
+      return isEn
+        ? 'Your session has expired. Please sign in again.'
+        : 'Oturum süreniz sona erdi. Lütfen tekrar giriş yapınız.';
     }
     if (lower === 'too many requests') {
-      return 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyiniz.';
+      return isEn
+        ? 'Too many attempts. Please wait a moment and try again.'
+        : 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyiniz.';
     }
     if (lower === 'internal server error') {
-      return 'Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.';
+      return isEn
+        ? 'Something went wrong on the server. Please try again later.'
+        : 'Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyiniz.';
     }
-    return msg;
+    return isEn ? translateServerMessage(msg, 'en') : msg;
   }
 
   if (Array.isArray(raw) && raw.length > 0) {
@@ -36,16 +50,20 @@ export const localizeAuthAndApiError = (raw: unknown, fallback: string): string 
     const field = loc[loc.length - 1] || '';
     const errType = String(first?.type || '');
     if (field === 'email' || String(first?.msg || '').toLowerCase().includes('email')) {
-      return 'Lütfen geçerli bir e-posta adresi giriniz.';
+      return isEn ? 'Please enter a valid email address.' : 'Lütfen geçerli bir e-posta adresi giriniz.';
     }
     if ((field === 'password' || field === 'new_password') && errType.includes('too_short')) {
-      return 'Şifre en az 8 karakter uzunluğunda olmalıdır.';
+      return isEn
+        ? 'Password must be at least 8 characters long.'
+        : 'Şifre en az 8 karakter uzunluğunda olmalıdır.';
     }
     if (field === 'code') {
-      return 'Lütfen 6 haneli doğrulama kodunu eksiksiz giriniz.';
+      return isEn
+        ? 'Please enter the full 6-digit verification code.'
+        : 'Lütfen 6 haneli doğrulama kodunu eksiksiz giriniz.';
     }
     if (errType === 'missing') {
-      return 'Lütfen zorunlu alanları eksiksiz doldurunuz.';
+      return isEn ? 'Please fill in all required fields.' : 'Lütfen zorunlu alanları eksiksiz doldurunuz.';
     }
     return fallback;
   }
@@ -68,7 +86,8 @@ export const scanMerchants = async (
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Tarama başarısız oldu');
+    const lang = getSavedLanguage();
+    throw new Error(localizeAuthAndApiError(err.detail, lang === 'en' ? 'Scan failed.' : 'Tarama başarısız oldu', lang));
   }
   return response.json();
 };
@@ -82,17 +101,18 @@ export const auditMerchant = async (
   force_refresh: boolean = false,
   phone?: string | null
 ): Promise<AuditResult> => {
+  const lang = getSavedLanguage();
   const response = await fetch(`${API_URL}/discovery/audit`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ osm_id, name, website, category, force_refresh, phone: phone || undefined })
+    body: JSON.stringify({ osm_id, name, website, category, force_refresh, phone: phone || undefined, lang })
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'İnceleme raporu oluşturulamadı');
+    throw new Error(localizeAuthAndApiError(err.detail, lang === 'en' ? 'Could not generate audit report.' : 'İnceleme raporu oluşturulamadı', lang));
   }
   return response.json();
 };
@@ -143,17 +163,18 @@ export const generateCustomPitch = async (
   },
   token: string
 ) => {
+  const lang = getSavedLanguage();
   const response = await fetch(`${API_URL}/discovery/generate-pitch`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, lang })
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Kişiselleştirilmiş teklif üretilemedi');
+    throw new Error(localizeAuthAndApiError(err.detail, lang === 'en' ? 'Could not generate custom proposal.' : 'Kişiselleştirilmiş teklif üretilemedi', lang));
   }
   return response.json();
 };
@@ -480,20 +501,22 @@ export const logLeadOutreach = async (
 };
 
 export const exportLeadsCsv = async (token: string): Promise<void> => {
-  const response = await fetch(`${API_URL}/leads/export/csv`, {
+  const lang = getSavedLanguage();
+  const response = await fetch(`${API_URL}/leads/export/csv?lang=${lang}`, {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`
     }
   });
   if (!response.ok) {
-    throw new Error('CSV dışa aktarımı başarısız oldu');
+    throw new Error(lang === 'en' ? 'CSV export failed.' : 'CSV dışa aktarımı başarısız oldu');
   }
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `esnafradar_musteriler_${new Date().toISOString().slice(0, 10)}.csv`;
+  const prefix = lang === 'en' ? 'esnafradar_leads' : 'esnafradar_musteriler';
+  a.download = `${prefix}_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -501,28 +524,29 @@ export const exportLeadsCsv = async (token: string): Promise<void> => {
 };
 
 export const exportAuditPdf = async (payload: Record<string, unknown>, token: string): Promise<void> => {
+  const lang = getSavedLanguage();
   const response = await fetch(`${API_URL}/discovery/export-pdf`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, lang })
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'PDF raporu oluşturulamadı');
+    throw new Error(localizeAuthAndApiError(err.detail, lang === 'en' ? 'Could not generate PDF report.' : 'PDF raporu oluşturulamadı', lang));
   }
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);
-  const safeName = String(payload.merchant_name || 'isletme')
+  const safeName = String(payload.merchant_name || (lang === 'en' ? 'business' : 'isletme'))
     .toLowerCase()
     .replace(/[^a-z0-9ğüşıöç]/gi, '_')
     .replace(/_+/g, '_')
     .slice(0, 40);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${safeName}_inceleme_raporu.pdf`;
+  a.download = `${safeName}_${lang === 'en' ? 'audit_report' : 'inceleme_raporu'}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -567,17 +591,18 @@ export const generateDemoSite = async (
   },
   token: string
 ): Promise<DemoSiteResponse> => {
+  const lang = getSavedLanguage();
   const response = await fetch(`${API_URL}/discovery/demo-site`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, lang })
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || 'Örnek site taslağı oluşturulamadı');
+    throw new Error(localizeAuthAndApiError(err.detail, lang === 'en' ? 'Could not generate demo website.' : 'Örnek site taslağı oluşturulamadı', lang));
   }
   return response.json();
 };

@@ -86,6 +86,7 @@ class AuditRequest(BaseModel):
     phone: Optional[str] = Field(None, max_length=64)
     category: Optional[str] = Field(None, max_length=120)
     force_refresh: Optional[bool] = False
+    lang: Literal["tr", "en"] = "tr"
 
 class AuditResponse(BaseModel):
     score: int
@@ -149,6 +150,7 @@ class PitchGenerateRequest(BaseModel):
     custom_instruction: Optional[str] = Field(None, max_length=500)
     audit_context: Optional[Any] = None
     gemini_api_key: Optional[str] = Field(None, max_length=256)
+    lang: Literal["tr", "en"] = "tr"
 
 
 class PitchGenerateResponse(BaseModel):
@@ -267,6 +269,7 @@ class PdfExportRequest(BaseModel):
     value_propositions: List[str] = []
     whatsapp_pitch: Optional[str] = Field(None, max_length=4000)
     sales_pitch_whatsapp: Optional[str] = Field(None, max_length=4000)
+    lang: Literal["tr", "en"] = "tr"
 
 
 class DemoSiteRequest(BaseModel):
@@ -279,6 +282,7 @@ class DemoSiteRequest(BaseModel):
     instagram: Optional[str] = Field(None, max_length=200)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    lang: Literal["tr", "en"] = "tr"
 
 
 class DemoSiteResponse(BaseModel):

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { THEME_OPTIONS, type ThemeId, type ThemeOption } from '../theme';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   Palette,
   CheckCircle2,
@@ -19,18 +20,19 @@ interface CompileStep {
   progress: number;
 }
 
-const COMPILE_STEPS: CompileStep[] = [
-  { title: 'Renk paleti ve kontrast ayarları hazırlanıyor...', progress: 25 },
-  { title: 'Harita katmanları ve ikon renkleri güncelleniyor...', progress: 55 },
-  { title: 'Sayfa bileşenleri yeni görünüme uyarlanıyor...', progress: 85 },
-  { title: 'Tema hafızaya kaydedildi ve etkinleştirildi.', progress: 100 },
-];
+const COMPILE_PROGRESS = [25, 55, 85, 100];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onApplyTheme }) => {
+  const { language, t } = useLanguage();
   const [previewThemeId, setPreviewThemeId] = useState<ThemeId>(currentTheme);
   const [isCompiling, setIsCompiling] = useState(false);
   const [compileStepIndex, setCompileStepIndex] = useState(0);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  const compileSteps: CompileStep[] = t.settings.compileSteps.map((title, idx) => ({
+    title,
+    progress: COMPILE_PROGRESS[idx] || 100,
+  }));
 
   useEffect(() => {
     if (!isCompiling) return;
@@ -42,20 +44,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
   }, [isCompiling]);
 
   const selectedThemeObj: ThemeOption =
-    THEME_OPTIONS.find(t => t.id === previewThemeId) || THEME_OPTIONS[0];
+    THEME_OPTIONS.find(tOpt => tOpt.id === previewThemeId) || THEME_OPTIONS[0];
   const activeThemeObj: ThemeOption =
-    THEME_OPTIONS.find(t => t.id === currentTheme) || THEME_OPTIONS[0];
+    THEME_OPTIONS.find(tOpt => tOpt.id === currentTheme) || THEME_OPTIONS[0];
+
+  const getThemeLabel = (opt: ThemeOption) => (language === 'en' ? opt.labelEn : opt.label);
+  const getThemeBadge = (opt: ThemeOption) => (language === 'en' ? opt.badgeEn : opt.badge);
 
   const handleStartThemeCompilation = () => {
     if (isCompiling || previewThemeId === currentTheme) return;
 
+    const targetLabel = getThemeLabel(selectedThemeObj);
     setStatusBanner(null);
     setIsCompiling(true);
     setCompileStepIndex(0);
 
     const stepDurationMs = 850;
 
-    COMPILE_STEPS.forEach((_, idx) => {
+    compileSteps.forEach((_, idx) => {
       setTimeout(() => {
         setCompileStepIndex(idx);
 
@@ -63,10 +69,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
           onApplyTheme(previewThemeId);
         }
 
-        if (idx === COMPILE_STEPS.length - 1) {
+        if (idx === compileSteps.length - 1) {
           setTimeout(() => {
             setIsCompiling(false);
-            setStatusBanner(`"${selectedThemeObj.label}" teması başarıyla uygulandı.`);
+            setStatusBanner(t.settings.appliedBanner(targetLabel));
           }, 550);
         }
       }, (idx + 1) * stepDurationMs);
@@ -86,10 +92,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
 
               <div className="space-y-1.5">
                 <h3 className="text-lg font-bold text-[var(--theme-contrast)]">
-                  "{selectedThemeObj.label}" Teması Uygulanıyor
+                  {t.settings.applyingTitle(getThemeLabel(selectedThemeObj))}
                 </h3>
                 <p className="text-xs text-[var(--theme-contrast)]/75">
-                  {COMPILE_STEPS[compileStepIndex]?.title}
+                  {compileSteps[compileStepIndex]?.title}
                 </p>
               </div>
 
@@ -97,13 +103,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
                 <div className="h-2.5 w-full bg-[var(--theme-canvas)] rounded-full overflow-hidden border border-[var(--theme-border)]">
                   <div
                     className="h-full bg-[var(--theme-primary)] transition-all duration-500"
-                    style={{ width: `${COMPILE_STEPS[compileStepIndex]?.progress || 10}%` }}
+                    style={{ width: `${compileSteps[compileStepIndex]?.progress || 10}%` }}
                   />
                 </div>
                 <div className="flex justify-between text-xs font-semibold text-[var(--theme-contrast)]/70">
-                  <span>Adım {compileStepIndex + 1} / {COMPILE_STEPS.length}</span>
+                  <span>{t.settings.stepCounter(compileStepIndex + 1, compileSteps.length)}</span>
                   <span className="text-[var(--theme-primary)] font-bold">
-                    %{COMPILE_STEPS[compileStepIndex]?.progress || 10}
+                    {language === 'en'
+                      ? `${compileSteps[compileStepIndex]?.progress || 10}%`
+                      : `%${compileSteps[compileStepIndex]?.progress || 10}`}
                   </span>
                 </div>
               </div>
@@ -121,22 +129,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
           </div>
           <div>
             <h2 className="text-lg font-bold text-[var(--theme-contrast)]">
-              Görünüm Teması
+              {t.settings.heading}
             </h2>
             <p className="text-xs text-[var(--theme-contrast)]/70 mt-0.5">
-              Bir tema seçip önizleyin ve sisteme uygulayın. Seçiminiz otomatik hatırlanır.
+              {t.settings.subheading}
             </p>
           </div>
         </div>
 
         <div className="inline-flex items-center gap-2 bg-[var(--theme-canvas)] px-3.5 py-2 rounded-xl border border-[var(--theme-border)] text-xs">
-          <span className="text-[var(--theme-contrast)]/70">Aktif:</span>
+          <span className="text-[var(--theme-contrast)]/70">{t.settings.activePrefix}</span>
           <span
             className="w-2.5 h-2.5 rounded-full"
             style={{ backgroundColor: activeThemeObj.palette.primary }}
           />
           <span className="font-bold text-[var(--theme-contrast)]">
-            {activeThemeObj.label}
+            {getThemeLabel(activeThemeObj)}
           </span>
         </div>
       </div>
@@ -224,7 +232,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
                         color: '#FFFFFF',
                       }}
                     >
-                      Başlat
+                      {t.settings.miniStart}
                     </div>
                   </div>
 
@@ -253,16 +261,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-base text-[var(--theme-contrast)]">
-                      {theme.label}
+                      {getThemeLabel(theme)}
                     </h3>
                     {isCurrent && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--theme-primary)] text-[var(--theme-on-primary)]">
-                        <Check size={11} /> Kullanımda
+                        <Check size={11} /> {t.settings.inUse}
                       </span>
                     )}
                   </div>
                   <span className="text-xs text-[var(--theme-contrast)]/65">
-                    {theme.badge}
+                    {getThemeBadge(theme)}
                   </span>
                 </div>
 
@@ -294,13 +302,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
             style={{ backgroundColor: selectedThemeObj.palette.primary }}
           />
           <span className="text-sm font-semibold text-[var(--theme-contrast)]">
-            Seçilen Tema: <strong>{selectedThemeObj.label}</strong>
+            {t.settings.selectedPrefix} <strong>{getThemeLabel(selectedThemeObj)}</strong>
           </span>
         </div>
 
         {previewThemeId === currentTheme ? (
           <span className="text-xs font-semibold text-[var(--theme-contrast)]/70 px-4 py-2.5 rounded-xl bg-[var(--theme-canvas)] border border-[var(--theme-border)]">
-            Bu tema şu anda kullanımda
+            {t.settings.alreadyActive}
           </span>
         ) : (
           <button
@@ -310,7 +318,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentTheme, onAppl
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-bold text-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
           >
             <RefreshCw size={14} />
-            <span>"{selectedThemeObj.label}" Temasını Uygula</span>
+            <span>{t.settings.applyThemeBtn(getThemeLabel(selectedThemeObj))}</span>
           </button>
         )}
       </div>

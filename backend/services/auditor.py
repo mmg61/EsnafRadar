@@ -711,7 +711,141 @@ async def _discover_website_and_socials(
     return None, discovered_socials
 
 
-def _build_smart_fallback_analysis(name: str, category: str | None, result: dict) -> None:
+def _build_smart_fallback_analysis(name: str, category: str | None, result: dict, lang: str = "tr") -> None:
+    if lang == "en":
+        from services.pitch_generator import translate_category_to_en
+        cat_label = translate_category_to_en(category)
+        if not result["has_website"]:
+            result["score"] = 92
+            result["ai_summary"] = (
+                f"No active website was found for {name} ({cat_label}). "
+                f"Launching a mobile-friendly site and optimizing their Google Maps listing "
+                f"are the fastest ways to help nearby customers reach them directly."
+            )
+            result["opportunities"] = [
+                "New Website Launch",
+                "Google Maps Listing & Local Ranking",
+                "One-Tap WhatsApp Ordering & Booking",
+                "Social Media Profile Refresh"
+            ]
+            result["sales_pitch_whatsapp"] = (
+                f"Hello {name} team, while looking at local {cat_label.lower()} businesses in your area, "
+                f"we noticed you don't have an active website yet. We'd love to share a simple mobile-friendly "
+                f"website and Google Maps setup that helps nearby customers reach you directly. Are you open to a quick chat?"
+            )
+            result["sales_pitch_email"] = (
+                f"Subject: {name} — Online Visibility & New Customer Growth\n\n"
+                f"Hello {name} team,\n\n"
+                f"While reviewing {cat_label.lower()} businesses in your area, we noticed that {name} "
+                f"doesn't currently have an active website.\n\n"
+                f"Most customers search Google before choosing a local business. A clean, mobile-friendly site "
+                f"paired with an updated Google Maps profile helps bring nearby customers straight to you.\n\n"
+                f"We'd be happy to show you a sample concept whenever it's convenient.\n\n"
+                f"Best regards,"
+            )
+            return
+
+        if result.get("is_corporate_chain"):
+            result["score"] = 20
+            result["ai_summary"] = (
+                f"{name} appears to be a corporate chain branch with a central website "
+                f"({result.get('discovered_website') or 'live'}). Focusing on independent local businesses "
+                f"typically produces stronger outreach results."
+            )
+            result["opportunities"] = [
+                "Corporate Chain Branch",
+                "Local Promotion Partnership"
+            ]
+            result["sales_pitch_whatsapp"] = (
+                f"Hello {name} team, we'd love to share a brief idea for promoting your local branch."
+            )
+            result["sales_pitch_email"] = (
+                f"Subject: {name} — Local Promotion Partnership\n\n"
+                f"Hello {name} team,\n\n"
+                f"We'd be glad to explore local promotion opportunities for your branch.\n\n"
+                f"Best regards,"
+            )
+            return
+
+        deficiencies_en = []
+        opps_en = []
+        score_en = 28
+
+        if not result["ssl_valid"]:
+            deficiencies_en.append("it lacks a secure padlock and may show a 'Not Secure' browser warning")
+            opps_en.append("Secure Connection (SSL) Setup")
+            score_en += 20
+
+        if not result["mobile_ready"]:
+            deficiencies_en.append("it isn't mobile-friendly, so text can look cramped on phones and tablets")
+            opps_en.append("Mobile & Tablet-Friendly Redesign")
+            score_en += 20
+
+        if not result["has_title"] or not result["has_meta_description"] or not result["has_h1"]:
+            deficiencies_en.append("key Google search headlines and descriptions are missing")
+            opps_en.append("Google Search Visibility Updates")
+            score_en += 15
+
+        if not result.get("has_schema"):
+            opps_en.append("Google Maps & Business Profile Listing Data")
+            score_en += 6
+
+        if not result["has_analytics"] and not result["has_pixel"]:
+            deficiencies_en.append("visitor traffic and ad results aren't being tracked")
+            opps_en.append("Visitor Counter & Ad Tracking Setup")
+            score_en += 12
+        elif not result["has_pixel"]:
+            opps_en.append("Instagram & Facebook Ad Tracking Setup")
+            score_en += 6
+
+        if result.get("response_time_ms") and result["response_time_ms"] > 2000:
+            deficiencies_en.append(f"the site loads slowly ({result['response_time_ms']} ms)")
+            opps_en.append("Page Speed Optimization")
+            score_en += 8
+
+        if not opps_en:
+            opps_en = ["Fresh Website Content", "Google & Instagram Ads Management", "Quick WhatsApp Contact Button"]
+
+        result["score"] = min(95, max(25, score_en))
+
+        discovery_note_en = ""
+        if result.get("website_source") in ("auto_discovered", "web_search") and result.get("discovered_website"):
+            discovery_note_en = f"We automatically located an unlisted website ({result['discovered_website']}). "
+
+        if deficiencies_en:
+            def_text_en = "; also, ".join(deficiencies_en)
+            result["ai_summary"] = (
+                f"{discovery_note_en}{name} has an active website, but our check found that {def_text_en}. "
+                f"Fixing these gaps builds stronger trust and helps bring in more customers from Google."
+            )
+            main_issue_en = deficiencies_en[0]
+        else:
+            result["ai_summary"] = (
+                f"{discovery_note_en}{name}'s website covers the core essentials well. "
+                f"Targeted local Google/Instagram ads and a one-tap WhatsApp booking or order button "
+                f"are strong next steps to grow customer inquiries."
+            )
+            main_issue_en = "an opportunity to bring in more customers from Google and social media"
+
+        result["opportunities"] = opps_en
+        result["sales_pitch_whatsapp"] = (
+            f"Hello {name} team, we reviewed your website. It's up and running, though we noticed {main_issue_en}. "
+            f"A few small updates could bring more local customers from Google. Would you like us to share the short review note?"
+        )
+        result["sales_pitch_email"] = (
+            f"Subject: {name} — Quick Website Review Notes\n\n"
+            f"Hello {name} team,\n\n"
+            f"Here's what stood out when we reviewed your website:\n"
+            f"- Secure Padlock: {'Yes' if result['ssl_valid'] else 'Missing (shows Not Secure warning)'}\n"
+            f"- Mobile-Friendly: {'Yes' if result['mobile_ready'] else 'Needs improvement'}\n"
+            f"- Google Title & Summary: {'Complete' if (result['has_title'] and result['has_meta_description']) else 'Missing'}\n"
+            f"- Visitor & Ad Tracking: {'Installed' if (result['has_analytics'] or result['has_pixel']) else 'Not installed'}\n\n"
+            f"Addressing these items can help your website generate more local inquiries. "
+            f"Reply anytime if you'd like to discuss the details.\n\n"
+            f"Best regards,"
+        )
+        return
+
     cat_label = category or "yerel işletme"
     if not result["has_website"]:
         result["score"] = 92
@@ -861,6 +995,7 @@ async def run_audit(
     sender_name: Optional[str] = None,
     agency_name: Optional[str] = None,
     phone: Optional[str] = None,
+    lang: str = "tr",
 ) -> dict:
     # Gelen website adresi sosyal medya veya rehber bağlantısıysa resmi web sitesi sayma
     initial_socials: dict[str, str] = {}
@@ -884,6 +1019,7 @@ async def run_audit(
 
     result = {
         "audit_schema_v": 3,
+        "audit_lang": lang,
         "score": 0,
         "ssl_valid": False,
         "mobile_ready": False,
@@ -937,6 +1073,7 @@ async def run_audit(
             agency_name=agency_name,
             audit_context=res,
             user_gemini_key=user_gemini_key,
+            lang=lang,
         )
         res["ai_engine_used"] = pitch_data.get("engine_used", "smart_hybrid_ai")
         res["recommended_package"] = pitch_data.get("recommended_package")
@@ -977,7 +1114,7 @@ async def run_audit(
             result["discovered_website"] = discovered_url
             result["website_source"] = "web_search"
         else:
-            _build_smart_fallback_analysis(name, category, result)
+            _build_smart_fallback_analysis(name, category, result, lang=lang)
             await _attach_ai_pitches(result)
             return result
     else:
@@ -991,7 +1128,7 @@ async def run_audit(
     if not _is_safe_public_url(clean_url):
         result["has_website"] = False
         result["discovered_website"] = None
-        _build_smart_fallback_analysis(name, category, result)
+        _build_smart_fallback_analysis(name, category, result, lang=lang)
         await _attach_ai_pitches(result)
         return result
 
@@ -1023,7 +1160,7 @@ async def run_audit(
                 html_content = resp.text
 
         result["discovered_website"] = final_url
-        result["crawled_pages"].append("Ana Sayfa (/)")
+        result["crawled_pages"].append("Homepage (/)" if lang == "en" else "Ana Sayfa (/)")
 
         # 2. Derin Teknik, CMS ve SEO Analizi
         soup = BeautifulSoup(html_content, "html.parser")
@@ -1068,7 +1205,7 @@ async def run_audit(
             result["http_status"] = None
             result["response_time_ms"] = None
             result["crawled_pages"] = []
-            _build_smart_fallback_analysis(name, category, result)
+            _build_smart_fallback_analysis(name, category, result, lang=lang)
             await _attach_ai_pitches(result)
             return result
 
@@ -1157,7 +1294,7 @@ async def run_audit(
         result["social_links"] = socials_map
 
         # Önce kural tabanlı tam analizi oluştur
-        _build_smart_fallback_analysis(name, category, result)
+        _build_smart_fallback_analysis(name, category, result, lang=lang)
 
         # 4. Yapay Zeka (Google Gemini / Hibrit AI) Kişiselleştirilmiş Teklif Üretimi
         await _attach_ai_pitches(result)
@@ -1166,16 +1303,28 @@ async def run_audit(
         result["ssl_valid"] = False
         result["mobile_ready"] = False
         result["score"] = 95
-        result["ai_summary"] = (
-            f"{name} işletmesinin kayıtlı web adresine ({website}) erişilememektedir. Alan adı süresi dolmuş, "
-            f"sunucu kapanmış veya yapılandırma hatası mevcut olabilir. İşletmeye acil web sitesi yenileme, "
-            f"alan adı/hosting kurtarma ve kurumsal dijital varlık paketi sunulabilir."
-        )
-        result["opportunities"] = [
-            "Web Sitesi Kurtarma & Yeniden Kurulum",
-            "Kurumsal Hosting & SSL Paketi",
-            "Google İşletme Profili Güncellemesi"
-        ]
+        if lang == "en":
+            result["ai_summary"] = (
+                f"The listed website for {name} ({website}) could not be reached. The domain may have expired, "
+                f"the server may be offline, or there could be a setup error. A website recovery and relaunch "
+                f"package is a strong fit here."
+            )
+            result["opportunities"] = [
+                "Website Recovery & Relaunch",
+                "Managed Hosting & SSL Setup",
+                "Google Business Profile Update"
+            ]
+        else:
+            result["ai_summary"] = (
+                f"{name} işletmesinin kayıtlı web adresine ({website}) erişilememektedir. Alan adı süresi dolmuş, "
+                f"sunucu kapanmış veya yapılandırma hatası mevcut olabilir. İşletmeye acil web sitesi yenileme, "
+                f"alan adı/hosting kurtarma ve kurumsal dijital varlık paketi sunulabilir."
+            )
+            result["opportunities"] = [
+                "Web Sitesi Kurtarma & Yeniden Kurulum",
+                "Kurumsal Hosting & SSL Paketi",
+                "Google İşletme Profili Güncellemesi"
+            ]
         await _attach_ai_pitches(result)
 
     return result

@@ -374,3 +374,98 @@ def test_turkish_error_messages_on_invalid_login_and_validation():
     detail = no_auth.json()["detail"]
     assert "Not authenticated" not in detail
     assert "oturum" in detail.lower()
+
+
+def test_english_localization_for_pitch_demo_pdf_and_csv():
+    db = database.SessionLocal()
+    try:
+        db.query(models.RateLimitLog).delete()
+        db.commit()
+    finally:
+        db.close()
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "email": "en_locale_test@example.com",
+            "password": "Password123",
+            "first_name": "Alex",
+            "last_name": "Morgan",
+            "company_name": "Northstar Digital",
+            "turnstile_token": "dev",
+        },
+    )
+    assert reg.status_code == 200
+    token = reg.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # 1. Fallback analysis in English
+    fallback_en = {"has_website": False, "ssl_valid": False, "mobile_ready": False}
+    auditor_mod._build_smart_fallback_analysis("Corner Roasters", "cafe", fallback_en, lang="en")
+    assert "Corner Roasters" in fallback_en["ai_summary"]
+    assert "website" in fallback_en["ai_summary"].lower()
+    assert len(fallback_en["opportunities"]) >= 1
+    assert "website" in fallback_en["opportunities"][0].lower()
+
+    # 2. Pitch generation in English
+    pitch_res = client.post(
+        "/api/discovery/generate-pitch",
+        json={
+            "merchant_name": "Corner Roasters",
+            "category": "cafe",
+            "tone": "kurumsal",
+            "focus_service": "auto",
+            "sender_name": "Alex Morgan",
+            "agency_name": "Northstar Digital",
+            "audit_context": {"has_website": False, "score": 88},
+            "lang": "en",
+        },
+        headers=headers,
+    )
+    assert pitch_res.status_code == 200
+    pitch_body = pitch_res.json()
+    assert any(w in pitch_body["recommended_package"].lower() for w in ("website", "maps", "google", "ads"))
+    assert "hello" in pitch_body["whatsapp_pitch"].lower()
+    assert "northstar digital" in pitch_body["whatsapp_pitch"].lower()
+
+    # 3. Demo site in English
+    demo_res = client.post(
+        "/api/discovery/demo-site",
+        json={
+            "merchant_name": "Corner Roasters",
+            "category": "cafe",
+            "phone": "+90 555 111 2233",
+            "address": "Moda St 12",
+            "lang": "en",
+        },
+        headers=headers,
+    )
+    assert demo_res.status_code == 200
+    demo_html = demo_res.json()["html_content"]
+    assert '<html lang="en">' in demo_html
+    assert "Corner Roasters" in demo_html
+
+    # 4. PDF export in English
+    pdf_res = client.post(
+        "/api/discovery/export-pdf",
+        json={
+            "merchant_name": "Corner Roasters",
+            "category": "cafe",
+            "score": 88,
+            "has_website": False,
+            "ai_summary": fallback_en["ai_summary"],
+            "recommended_package": pitch_body["recommended_package"],
+            "whatsapp_pitch": pitch_body["whatsapp_pitch"],
+            "lang": "en",
+        },
+        headers=headers,
+    )
+    assert pdf_res.status_code == 200
+    assert pdf_res.headers.get("content-type", "").startswith("application/pdf")
+    assert "business_audit_report.pdf" in pdf_res.headers.get("content-disposition", "")
+
+    # 5. CSV export in English
+    csv_res = client.get("/api/leads/export/csv?lang=en", headers=headers)
+    assert csv_res.status_code == 200
+    assert "esnafradar_leads_" in csv_res.headers.get("content-disposition", "")
+    assert "Business Name;Industry;Stage" in csv_res.text

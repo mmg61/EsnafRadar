@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink, FileDown, Monitor, Smartphone } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface AuditDemoSiteTabProps {
   merchantName: string;
@@ -16,6 +17,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
   onOpenInNewTab,
   onDownloadHtml
 }) => {
+  const { t } = useLanguage();
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
 
   // Önizleme alanında script/kaynak erişimini katı CSP ile kapat, tıklamaları devre dışı bırak ve yatay taşmayı engelle
@@ -35,7 +37,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
     <div className="space-y-4">
       <div className="bg-[var(--theme-canvas)] px-4 py-4 sm:px-5 rounded-2xl border border-[var(--theme-border)] flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <h3 className="text-sm font-bold text-[var(--theme-contrast)]">
-          {merchantName} — Örnek Site Önizlemesi
+          {merchantName} — {t.audit.demoTitleSuffix}
         </h3>
 
         <div className="w-full md:w-auto flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-3">
@@ -50,7 +52,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
               }`}
             >
               <Monitor size={14} className="shrink-0" />
-              <span>Bilgisayar</span>
+              <span>{t.audit.desktop}</span>
             </button>
             <button
               type="button"
@@ -62,7 +64,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
               }`}
             >
               <Smartphone size={14} className="shrink-0" />
-              <span>Telefon</span>
+              <span>{t.audit.mobile}</span>
             </button>
           </div>
 
@@ -74,7 +76,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
               className="h-11 md:h-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-2 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-muted)] text-[var(--theme-contrast)] border border-[var(--theme-border)] text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
               <ExternalLink size={14} className="shrink-0" />
-              <span>Tam Ekran</span>
+              <span>{t.audit.fullscreen}</span>
             </button>
 
             <button
@@ -84,7 +86,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
               className="h-11 md:h-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
               <FileDown size={14} className="shrink-0" />
-              <span>İndir (.html)</span>
+              <span>{t.audit.downloadHtml}</span>
             </button>
           </div>
         </div>
@@ -92,13 +94,13 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
 
       {isGeneratingDemoSite ? (
         <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-12 md:p-16 text-center text-[var(--theme-contrast)] animate-pulse text-sm">
-          Örnek web sitesi hazırlanıyor...
+          {t.audit.demoLoading}
         </div>
       ) : demoSiteHtml ? (
         <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-2 sm:p-4 flex justify-center overflow-hidden">
           {/* Güvenlik: allow-scripts/forms/popups/top-navigation kapalı ve katı CSP (default-src 'none') aktif; allow-same-origin yalnızca Chromium OOPIF DPR çeyrek ekran ölçekleme hatasını önlemek için eklendi */}
           <iframe
-            title={`${merchantName} Örnek Web Sitesi`}
+            title={`${merchantName} ${t.audit.demoIframeTitleSuffix}`}
             sandbox="allow-same-origin"
             referrerPolicy="no-referrer"
             srcDoc={nonInteractivePreviewHtml}
@@ -111,7 +113,7 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
         </div>
       ) : (
         <div className="bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-12 text-center text-[var(--theme-contrast)]/80 text-sm">
-          Örnek site önizlemesi yüklenemedi.
+          {t.audit.demoLoadError}
         </div>
       )}
     </div>

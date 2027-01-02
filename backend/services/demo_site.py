@@ -90,9 +90,94 @@ def _resolve_sector_profile(category_text: str) -> Tuple[str, str, str, str, Lis
     )
 
 
+def _resolve_sector_profile_en(category_text: str) -> Tuple[str, str, str, str, List[Tuple[str, str]]]:
+    c = (category_text or "").lower()
+
+    if any(k in c for k in ["restoran", "lokanta", "kafe", "kahve", "fırın", "pastane", "tatlı", "food", "cafe", "restaurant", "bakery", "burger", "dürüm", "pide", "kebap", "dining", "coffee", "pastry"]):
+        return (
+            "#854d0e",
+            "#f5f2eb",
+            "Thoughtful Kitchen, Fresh Daily Flavors",
+            "Stop by for dishes made with quality ingredients, a welcoming setting, and fast local service.",
+            [
+                ("Prepared Fresh Daily", "Every item is made fresh each morning using carefully chosen ingredients."),
+                ("Dine-In & Takeout", "Enjoy your meal in our comfortable space or order hot takeout to go."),
+                ("Easy Reservations", "Call ahead to reserve a table for groups and special occasions."),
+            ],
+        )
+
+    if any(k in c for k in ["kuaför", "berber", "güzellik", "bakım", "spa", "hair", "beauty", "barber", "salon", "skincare"]):
+        return (
+            "#5b3e5c",
+            "#f4eff4",
+            "Personalized Hair & Self-Care Services",
+            "Modern cuts and tailored treatments in a clean, relaxing space suited to your style.",
+            [
+                ("Scheduled Appointments", "Skip the wait with calm, focused service at your reserved time."),
+                ("Experienced Team", "We work with you to pick the cut and care routine that fits you best."),
+                ("Trusted Products", "We use carefully selected products that keep hair and skin healthy."),
+            ],
+        )
+
+    if any(k in c for k in ["oto", "tamir", "servis", "yıkama", "lastik", "yedek parça", "car", "auto", "tyre", "tire", "detailing"]):
+        return (
+            "#1e3a5f",
+            "#eef2f6",
+            "Dependable Auto Care & Repair Service",
+            "Clear pricing, honest diagnostics, and careful workmanship for your vehicle's maintenance and repairs.",
+            [
+                ("Accurate Diagnostics", "We pinpoint issues quickly and share clear details before starting work."),
+                ("Careful Workmanship", "Every service follows reliable standards to keep you safe on the road."),
+                ("On-Time Delivery", "We finish repairs on schedule so you can get back to your day."),
+            ],
+        )
+
+    if any(k in c for k in ["eczane", "diş", "klinik", "doktor", "veteriner", "sağlık", "medikal", "optik", "health", "dentist", "dental", "pharmacy", "clinic", "medical", "veterinary", "optician"]):
+        return (
+            "#1f5c58",
+            "#edf4f3",
+            "Trusted Care with an Experienced Team",
+            "Modern equipment and strict hygiene standards designed around your comfort and peace of mind.",
+            [
+                ("Quick Scheduling", "Reach out by phone or message to book an appointment in minutes."),
+                ("Clean & Safe Environment", "All procedures follow up-to-date hygiene and sterilization standards."),
+                ("Personal Attention", "We walk you through every step clearly so you always feel informed."),
+            ],
+        )
+
+    if any(k in c for k in ["otel", "pansiyon", "apart", "konaklama", "hotel", "turizm", "guest house", "hostel", "motel", "travel"]):
+        return (
+            "#37474f",
+            "#eef1f2",
+            "Calm, Clean & Comfortable Stays",
+            "Thoughtfully prepared rooms in a central location for a restful, hassle-free visit.",
+            [
+                ("Central Location", "Easy access to main neighborhoods and local transit links."),
+                ("Thorough Housekeeping", "Every room is carefully prepared and refreshed before your arrival."),
+                ("Direct Booking", "Contact us directly for availability and rates with no middleman fees."),
+            ],
+        )
+
+    return (
+        "#27364b",
+        "#eff2f5",
+        "Reliable Service & Direct Communication",
+        "Local experience, honest service, and an approachable team ready to help whenever you need us.",
+        [
+            ("Quality First", "Consistent, detail-oriented work focused on lasting customer satisfaction."),
+            ("Direct Contact", "Reach us directly by phone or message for quick answers and quotes."),
+            ("Easy to Find", "Get turn-by-turn directions straight to our location from the map."),
+        ],
+    )
+
+
 def generate_demo_site_html(payload: Dict[str, Any]) -> str:
-    raw_name = str(payload.get("merchant_name") or "Yerel İşletme").strip()
-    raw_category = str(payload.get("category") or "Yerel İşletme").strip()
+    is_en = str(payload.get("lang") or "tr").lower() == "en"
+    raw_name = str(payload.get("merchant_name") or ("Local Business" if is_en else "Yerel İşletme")).strip()
+    raw_category = str(payload.get("category") or ("Local Business" if is_en else "Yerel İşletme")).strip()
+    if is_en:
+        from services.pitch_generator import translate_category_to_en
+        raw_category = translate_category_to_en(raw_category)
     raw_phone = payload.get("phone")
     has_real_phone = bool(raw_phone and str(raw_phone).strip())
     normalized_phone = (_normalize_tr_phone(str(raw_phone)) or str(raw_phone).strip()) if has_real_phone else ""
@@ -101,12 +186,13 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
 
     raw_email = str(payload.get("email") or "").strip()
     raw_address = str(payload.get("address") or "").strip()
-    if not raw_address or raw_address == "Adres detayı belirtilmemiş":
-        display_address = "Harita üzerinden tam konumu görüntüleyebilirsiniz."
+    if not raw_address or raw_address in ("Adres detayı belirtilmemiş", "Address not listed"):
+        display_address = "View exact location on the map." if is_en else "Harita üzerinden tam konumu görüntüleyebilirsiniz."
     else:
         display_address = raw_address
 
-    raw_hours = str(payload.get("opening_hours") or "").strip() or "Pazartesi – Cumartesi • 09:00 – 20:00"
+    default_hours = "Monday – Saturday • 09:00 – 20:00" if is_en else "Pazartesi – Cumartesi • 09:00 – 20:00"
+    raw_hours = str(payload.get("opening_hours") or "").strip() or default_hours
     raw_insta = str(payload.get("instagram") or "").strip()
 
     lat = payload.get("latitude")
@@ -116,16 +202,20 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
     else:
         maps_url = f"https://www.google.com/maps/search/?api=1&query={quote(raw_name + ' ' + raw_address)}"
 
-    wa_msg = quote(f"Merhaba {raw_name}, bilgi almak için yazıyorum.")
+    wa_text = f"Hi {raw_name}, I'm reaching out for more information." if is_en else f"Merhaba {raw_name}, bilgi almak için yazıyorum."
+    wa_msg = quote(wa_text)
     wa_url = f"https://wa.me/{wa_digits}?text={wa_msg}" if wa_digits else "#iletisim"
     tel_url = f"tel:{normalized_phone.replace(' ', '')}" if normalized_phone else "#iletisim"
 
-    accent, accent_soft, hero_title, hero_sub, services = _resolve_sector_profile(raw_category)
+    accent, accent_soft, hero_title, hero_sub, services = (
+        _resolve_sector_profile_en(raw_category) if is_en else _resolve_sector_profile(raw_category)
+    )
 
     name_esc = html.escape(raw_name)
-    initial_esc = html.escape((raw_name[0] if raw_name else "İ").upper())
+    initial_esc = html.escape((raw_name[0] if raw_name else ("B" if is_en else "İ")).upper())
     cat_esc = html.escape(raw_category)
-    phone_esc = html.escape(normalized_phone) if normalized_phone else "Telefon bilgisi eklenecek"
+    phone_fallback = "Phone number to be added" if is_en else "Telefon bilgisi eklenecek"
+    phone_esc = html.escape(normalized_phone) if normalized_phone else phone_fallback
     email_esc = html.escape(raw_email)
     addr_esc = html.escape(display_address)
     hours_esc = html.escape(raw_hours)
@@ -140,28 +230,44 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
         </div>
         """
 
+    primary_cta_label = "Get in Touch" if is_en else "İletişime Geç"
+    secondary_info_label = "Contact Details" if is_en else "İletişim Bilgileri"
+    header_contact_label = "Call Us" if is_en else "Bize Ulaşın"
+    nav_services_label = "Services" if is_en else "Hizmetler"
+    nav_contact_label = "Contact" if is_en else "İletişim"
+    directions_label = "Get Directions" if is_en else "Haritada Yol Tarifi"
+    hours_label = "Business Hours" if is_en else "Çalışma Saatleri"
+    phone_label = "Phone" if is_en else "Telefon"
+    location_label = "Location" if is_en else "Konum"
+    approach_label = "Our Approach" if is_en else "Hizmet Anlayışımız"
+    business_label = "Business" if is_en else "İşletme"
+    address_label = "Address" if is_en else "Adres"
+    open_maps_label = "Open in Maps" if is_en else "Haritada Aç"
+    email_label = "Email" if is_en else "E-posta"
+    html_lang = "en" if is_en else "tr"
+
     primary_cta_html = (
-        f'<a href="{wa_url}" target="_blank" rel="noreferrer" class="btn btn-solid">İletişime Geç</a>'
+        f'<a href="{wa_url}" target="_blank" rel="noreferrer" class="btn btn-solid">{primary_cta_label}</a>'
         if wa_digits
-        else '<a href="#iletisim" class="btn btn-solid">İletişim Bilgileri</a>'
+        else f'<a href="#iletisim" class="btn btn-solid">{secondary_info_label}</a>'
     )
 
     header_cta_html = (
         f'<a href="{tel_url}" class="nav-cta">{phone_esc}</a>'
         if normalized_phone
-        else '<a href="#iletisim" class="nav-cta">Bize Ulaşın</a>'
+        else f'<a href="#iletisim" class="nav-cta">{header_contact_label}</a>'
     )
 
     extra_links_html = ""
     if raw_email:
-        extra_links_html += f'<div class="meta-row"><span class="meta-label">E-posta</span><a href="mailto:{email_esc}" class="meta-val link">{email_esc}</a></div>'
+        extra_links_html += f'<div class="meta-row"><span class="meta-label">{email_label}</span><a href="mailto:{email_esc}" class="meta-val link">{email_esc}</a></div>'
     if raw_insta:
         insta_clean = raw_insta.replace("https://instagram.com/", "").replace("https://www.instagram.com/", "").strip("/@ ")
         insta_url = raw_insta if raw_insta.startswith("http") else f"https://instagram.com/{insta_clean}"
         extra_links_html += f'<div class="meta-row"><span class="meta-label">Instagram</span><a href="{html.escape(insta_url)}" target="_blank" rel="noreferrer" class="meta-val link">@{html.escape(insta_clean or raw_name)}</a></div>'
 
     return f"""<!DOCTYPE html>
-<html lang="tr">
+<html lang="{html_lang}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -493,8 +599,8 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
         <span class="brand-title">{name_esc}</span>
       </div>
       <div class="nav-right">
-        <a href="#hizmetler" class="nav-link">Hizmetler</a>
-        <a href="#iletisim" class="nav-link">İletişim</a>
+        <a href="#hizmetler" class="nav-link">{nav_services_label}</a>
+        <a href="#iletisim" class="nav-link">{nav_contact_label}</a>
         {header_cta_html}
       </div>
     </div>
@@ -509,21 +615,21 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
           <p class="hero-lead">{html.escape(hero_sub)}</p>
           <div class="actions">
             {primary_cta_html}
-            <a href="{maps_url}" target="_blank" rel="noreferrer" class="btn btn-ghost">Haritada Yol Tarifi</a>
+            <a href="{maps_url}" target="_blank" rel="noreferrer" class="btn btn-ghost">{directions_label}</a>
           </div>
         </div>
 
         <div class="summary-panel">
           <div class="summary-item">
-            <span class="summary-label">Çalışma Saatleri</span>
+            <span class="summary-label">{hours_label}</span>
             <span class="summary-value">{hours_esc}</span>
           </div>
           <div class="summary-item">
-            <span class="summary-label">Telefon</span>
+            <span class="summary-label">{phone_label}</span>
             <span class="summary-value">{phone_esc}</span>
           </div>
           <div class="summary-item">
-            <span class="summary-label">Konum</span>
+            <span class="summary-label">{location_label}</span>
             <span class="summary-value">{addr_esc}</span>
           </div>
         </div>
@@ -532,7 +638,7 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
 
     <section id="hizmetler" class="services-section">
       <div class="section-head">
-        <h2>Hizmet Anlayışımız</h2>
+        <h2>{approach_label}</h2>
       </div>
       <div class="services-grid">
         {service_cards_html}
@@ -543,21 +649,21 @@ def generate_demo_site_html(payload: Dict[str, Any]) -> str:
       <div class="contact-card">
         <div class="meta-grid">
           <div class="meta-row">
-            <span class="meta-label">İşletme</span>
+            <span class="meta-label">{business_label}</span>
             <span class="meta-val">{name_esc}</span>
           </div>
           <div class="meta-row">
-            <span class="meta-label">Telefon</span>
+            <span class="meta-label">{phone_label}</span>
             <span class="meta-val">{phone_esc}</span>
           </div>
           {extra_links_html}
           <div class="meta-row">
-            <span class="meta-label">Adres</span>
+            <span class="meta-label">{address_label}</span>
             <span class="meta-val">{addr_esc}</span>
           </div>
         </div>
 
-        <a href="{maps_url}" target="_blank" rel="noreferrer" class="btn btn-ghost">Haritada Aç</a>
+        <a href="{maps_url}" target="_blank" rel="noreferrer" class="btn btn-ghost">{open_maps_label}</a>
       </div>
     </section>
 
