@@ -18,12 +18,17 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
 }) => {
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
 
-  // Önizleme alanında tüm bağlantı ve buton tıklamalarını devre dışı bırak ve yatay taşmayı engelle
+  // Önizleme alanında script/kaynak erişimini katı CSP ile kapat, tıklamaları devre dışı bırak ve yatay taşmayı engelle
   const nonInteractivePreviewHtml = demoSiteHtml
-    ? demoSiteHtml.replace(
-        '</head>',
-        '<style>html, body { overflow-x: hidden !important; -webkit-overflow-scrolling: touch; } *, *::before, *::after { cursor: default !important; user-select: none !important; } a, button, [href], [role="button"] { pointer-events: none !important; }</style></head>'
-      )
+    ? demoSiteHtml
+        .replace(
+          '<head>',
+          '<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';" />'
+        )
+        .replace(
+          '</head>',
+          '<style>html, body { overflow-x: hidden !important; -webkit-overflow-scrolling: touch; } *, *::before, *::after { cursor: default !important; user-select: none !important; } a, button, [href], [role="button"] { pointer-events: none !important; }</style></head>'
+        )
     : '';
 
   return (
@@ -123,10 +128,10 @@ export const AuditDemoSiteTab: React.FC<AuditDemoSiteTabProps> = ({
           </div>
 
           <div className="hidden md:flex bg-[var(--theme-canvas)] border border-[var(--theme-border)] rounded-2xl p-4 justify-center overflow-hidden">
-            {/* Güvenlik: sandbox="" ile tüm script, form ve üst pencere erişimi tamamen kapatılmıştır */}
+            {/* Güvenlik: allow-scripts/forms/popups/top-navigation kapalı ve katı CSP (default-src 'none') aktif; allow-same-origin yalnızca Chromium OOPIF DPR çeyrek ekran ölçekleme hatasını önlemek için eklendi */}
             <iframe
               title={`${merchantName} Örnek Web Sitesi`}
-              sandbox=""
+              sandbox="allow-same-origin"
               referrerPolicy="no-referrer"
               srcDoc={nonInteractivePreviewHtml}
               className={`rounded-xl border border-[var(--theme-border)] transition-all duration-200 bg-white ${
