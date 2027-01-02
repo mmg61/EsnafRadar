@@ -47,6 +47,17 @@ function App() {
     applyAndSaveTheme(currentTheme);
   }, [currentTheme]);
 
+  React.useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
+
   const handleSelectTheme = (theme: ThemeId) => {
     setCurrentTheme(theme);
     applyAndSaveTheme(theme);
@@ -606,11 +617,26 @@ function App() {
               aria-expanded={isMobileMenuOpen}
               className="relative w-10 h-10 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-canvas)] text-[var(--theme-contrast)] hover:bg-[var(--theme-muted)]/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              {!isMobileMenuOpen && dueReminderCount > 0 && (
+              <span className="relative w-5 h-5" aria-hidden="true">
+                <Menu
+                  size={20}
+                  className={`absolute inset-0 transition-all duration-200 ease-out ${
+                    isMobileMenuOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
+                  }`}
+                />
+                <X
+                  size={20}
+                  className={`absolute inset-0 transition-all duration-200 ease-out ${
+                    isMobileMenuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
+                  }`}
+                />
+              </span>
+              {dueReminderCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500"
+                  className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 transition-opacity duration-200 ${
+                    isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
+                  }`}
                 />
               )}
             </button>
@@ -618,16 +644,27 @@ function App() {
         </div>
 
         {/* Mobil Açılır Menü Çekmecesi */}
-        {isMobileMenuOpen && (
-          <>
-            <div
-              className="fixed inset-0 top-16 bg-black/45 z-[1050] lg:hidden"
-              onClick={() => setIsMobileMenuOpen(false)}
-              aria-hidden="true"
-            />
+        <div
+          className={`fixed inset-0 top-16 bg-black/45 backdrop-blur-[2px] z-[1050] lg:hidden transition-opacity duration-300 ease-out ${
+            isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+        <div
+          aria-hidden={!isMobileMenuOpen}
+          className={`absolute inset-x-0 top-full z-[1100] lg:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
+            isMobileMenuOpen
+              ? 'grid-rows-[1fr] opacity-100 visible pointer-events-auto'
+              : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
+          }`}
+        >
+          <div className="overflow-hidden">
             <nav
               aria-label="Mobil navigasyon menüsü"
-              className="relative z-[1100] lg:hidden border-t border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 py-3.5 shadow-2xl space-y-1.5"
+              className={`border-t border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 py-3.5 shadow-2xl space-y-1.5 transition-transform duration-300 ease-out ${
+                isMobileMenuOpen ? 'translate-y-0' : '-translate-y-2'
+              }`}
             >
               <button
                 type="button"
@@ -758,8 +795,8 @@ function App() {
                 </button>
               </div>
             </nav>
-          </>
-        )}
+          </div>
+        </div>
       </header>
 
       <main className="container mx-auto px-4 py-8">
